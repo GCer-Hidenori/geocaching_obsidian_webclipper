@@ -1,6 +1,6 @@
 {
   "name": "geocaching-obsidian",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Geocaching Web Clipper template and Obsidian Bases map",
   "scripts": {
     "test": "node --test tests/*.test.mjs"

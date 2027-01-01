@@ -2,7 +2,7 @@
 
 A single English template and optional Bases map for the official [Obsidian Web Clipper](https://obsidian.md/clipper). It creates a Markdown note for an individual cache listing, with structured properties and space for personal puzzle-solving and field notes. No custom Obsidian plugin, Python, AI, or external server is required.
 
-**Preview (v0.5.2).** This unofficial project is a local template for deliberate, user-initiated clipping of a page already open in the browser. It does not include a crawler, backend, or actual cache data. All examples and automated test fixtures are fictional.
+**Preview (v0.6.0).** This unofficial project is a local template for deliberate, user-initiated clipping of a page already open in the browser. It does not include a crawler, backend, or actual cache data. All examples and automated test fixtures are fictional.
 
 ## Installation
 
@@ -47,7 +47,7 @@ Difficulty and terrain use the rating icon paths (including half-star values); s
 
 The original coordinates are extracted from the page's original-coordinate record when available. In the absence of a verified original, the template displays an extraction failure rather than confusing corrected and posted coordinates. Location parsing currently recognizes English and Japanese prefixes and assumes the country is the last comma-separated component. Other site languages and unusual names are not yet verified. Descriptions and place names are not translated.
 
-## Automatic coordinate conversion and map (v0.5.2)
+## Automatic coordinate conversion and map (v0.6.0)
 
 1. Enable the core **Bases** plugin in Obsidian 1.10 or later.
 2. Install and enable the official **Maps** community plugin (see [Obsidian Map view](https://obsidian.md/help/bases/views/map)).
@@ -57,7 +57,17 @@ The original coordinates are extracted from the page's original-coordinate recor
 
 The map chooses the first nonempty value in this order: final_coordinates (or legacy 最終座標), location (legacy decimal coordinates), posted_coordinates (or legacy 公開座標). A malformed chosen value is not silently replaced with a different location: it is excluded from the map and listed in **Coordinate issues**. The source is visible in the coordinate status column. Both standard degrees/decimal minutes (e.g. `N 10° 12.345 E 020° 30.000`) and signed decimal degrees (e.g. `10.20575, 20.5`) are accepted. For DDM, the hemisphere comes first; degree and minute symbols are optional. Latitude and longitude and minutes are range-checked.
 
-Views: All caches, Unsolved mysteries, Solved / not found, Found, Cache map, Unsolved mysteries map, Solved / not found map, Found map, Coordinate issues. Each status-specific map uses the same filters as its corresponding table and excludes invalid coordinates. The base includes any Markdown note with a gc_code. Found is green, solved orange, unresolved mystery blue, other not-found cache gray. Legacy Japanese find and solve dates are recognized, but old notes without cache_type cannot be reliably classified as mysteries. A legacy location is not proof of a solved puzzle. Use final_coordinates to override an outdated location.
+### Cache states and planning
+| State | Meaning |
+| --- | --- |
+| Not found | Not found and not yet confirmed ready |
+| Unsolved | Unfound Mystery Cache, with no solution date or confirmed final coordinates |
+| Ready | Unfound cache with valid explicit final coordinates, or a Traditional Cache with valid selected posted coordinates |
+| Found | A find date has been entered |
+
+**Ready to find** (table and map) groups confirmed destinations across cache types. Traditional caches can qualify immediately from their published coordinates. For mysteries, multis, and Wherigos, enter the confirmed final in final_coordinates (or legacy 最終座標). A solve date or legacy location alone is not proof of a final destination. A solved mystery without valid final coordinates remains in **Solved / not found** but has state Not found and is excluded from both destination maps. A malformed final is not replaced with posted coordinates. The general Cache map may still show posted or legacy locations; check the coordinate source.
+
+The base has eleven views: All caches, Unsolved mysteries, Solved / not found, Ready to find, Found, Cache map, Unsolved mysteries map, Solved / not found map, Ready to find map, Found map, Coordinate issues. The solved map requires a confirmed final and excludes traditional caches. Found is green, ready orange, unresolved mystery blue, other not-found cache gray. The base includes any Markdown note with a gc_code. Legacy Japanese find and solve dates are recognized, but old notes without cache_type cannot be reliably classified as mysteries. Use final_coordinates to override an outdated location. Status describes the local notes, not current listing availability.
 
 Calculated values live only inside Bases; they do not write back to frontmatter. The Web Clipper JSON is unchanged from v0.4.0 and does not need reimporting. The Base uses the documented formula syntax and map options; its formulas have automated adapter tests, but actual Obsidian/Bases/Maps mobile execution still needs a smoke test. The Maps plugin may download external map tiles; review its settings if this matters for privacy.
 

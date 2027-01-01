@@ -30,12 +30,12 @@ test('Base has table views and Maps coordinates from calculated formula',()=>{
  assert.equal(view.markerColor,'formula.marker_color');
  assert.equal(view.markerIcon,'formula.marker_icon');
  assert(view.filters.and.includes('formula.coordinate_valid'));
- assert.equal(base.views.length,9);
+ assert.equal(base.views.length,11);
  assert(base.filters.and.includes('note.gc_code'));
 });
 test('final DDM takes priority over stale legacy and posted coordinates',()=>{
  const f=coords({final_coordinates:"N 10° 12.345' E 020° 30.000'",location:'1,2',posted_coordinates:'N 10 20 E 030 40',cache_type:'Mystery Cache'},10+12.345/60,20+30/60,'Final');
- assert.equal(f.cache_status,'Solved');
+ assert.equal(f.cache_status,'Ready');
 });
 test('DDM formats, hemispheres, zero and endpoints',()=>{
  for(const [s,lat,lng] of [
@@ -74,42 +74,43 @@ test('empty final text falls back but invalid legacy never silently uses posted'
  assert.equal(f.coordinate_valid,false);
  assert.equal(f.map_coordinates,null);
 });
-test('statuses prefer found date and do not treat legacy location as solved',()=>{
+test('statuses prefer found date and require a confirmed search location',()=>{
  assert.equal(evaluate({found_date:'2025-01-01',solved_date:'2024-12-31'}).cache_status,'Found');
- assert.equal(evaluate({solved_date:'2024-12-31',cache_type:'Mystery Cache'}).cache_status,'Solved');
+ assert.equal(evaluate({solved_date:'2001-01-02',cache_type:'Mystery Cache'}).cache_status,'Not found');
  assert.equal(evaluate({location:'1,2',cache_type:'Mystery Cache'}).cache_status,'Unsolved');
  assert.equal(evaluate({cache_type:'Traditional Cache'}).cache_status,'Not found');
  assert.equal(evaluate({cache_type:'Mystery Cache',final_coordinates:'bad'}).cache_status,'Unsolved');
 });
 
-test('three status-specific maps share coordinates and marker styles with the main map',()=>{
+test('four specialized maps share coordinates and marker styles with the main map',()=>{
  const all=base.views.filter(v=>v.type==='map');
- assert.equal(all.length,4);
+ assert.equal(all.length,5);
  for(const [tableName,mapName] of [
   ['Unsolved mysteries','Unsolved mysteries map'],
   ['Solved / not found','Solved / not found map'],
+  ['Ready to find','Ready to find map'],
   ['Found','Found map']
  ]){
   const table=base.views.find(v=>v.name===tableName);
   const map=all.find(v=>v.name===mapName);
   assert(map);
   for(const key of ['coordinates','markerColor','markerIcon','order'])assert.deepEqual(map[key],all[0][key]);
-  assert.deepEqual(map.filters.and,['formula.coordinate_valid',...table.filters.and]);
+  assert.deepEqual(map.filters.and,['formula.coordinate_valid',...table.filters.and,...(tableName==='Solved / not found'?['formula.has_final_coordinate']:[])]);
  }
 });
 test('maps select only their intended status and exclude invalid coordinates',()=>{
  const maps=base.views.filter(v=>v.type==='map');
  const matches=note=>{
   const formula=evaluate(note);
-  return maps.filter(v=>v.filters.and.every(expr=>vm.runInNewContext(expr,{formula}))).map(v=>v.name);
+  return maps.filter(v=>v.filters.and.every(expr=>vm.runInNewContext(expr,{formula,note}))).map(v=>v.name);
  };
  const common={cache_type:'Mystery Cache',posted_coordinates:'1,2'};
  assert.deepEqual(matches(common),['Cache map','Unsolved mysteries map']);
- assert.deepEqual(matches({...common,final_coordinates:'3,4'}),['Cache map','Solved / not found map']);
- assert.deepEqual(matches({...common,solved_date:'2001-01-02'}),['Cache map','Solved / not found map']);
+ assert.deepEqual(matches({...common,final_coordinates:'3,4'}),['Cache map','Solved / not found map','Ready to find map']);
+ assert.deepEqual(matches({...common,solved_date:'2001-01-02'}),['Cache map']);
  assert.deepEqual(matches({...common,found_date:'2001-01-03',final_coordinates:'3,4'}),['Cache map','Found map']);
  assert.deepEqual(matches({...common,'発見日':'2001-01-03'}),['Cache map','Found map']);
- assert.deepEqual(matches({...common,cache_type:'Traditional Cache'}),['Cache map']);
+ assert.deepEqual(matches({...common,cache_type:'Traditional Cache'}),['Cache map','Ready to find map']);
  assert.deepEqual(matches({...common,final_coordinates:'bad',solved_date:'2001-01-02'}),[]);
  assert.deepEqual(matches({...common,posted_coordinates:'bad',found_date:'2001-01-03'}),[]);
  assert.deepEqual(matches({cache_type:'Mystery Cache'}),[]);
@@ -121,4 +122,38 @@ test('real-device compatibility: no upper() dependency and lowercase hemispheres
  coords({posted_coordinates:"n 10° 59.123 E 020° 20.000"},10+59.123/60,20+20/60,'Posted');
  coords({'最終座標':"s 12 30 W 123 45"},-12.5,-123.75,'Final');
  assert.equal(evaluate({}).map_coordinates,null);
+});
+
+test('Ready requires confirmed final coordinates, or valid published traditional coordinates',()=>{
+ const posted={posted_coordinates:"10,20"};
+ for(const kind of ["Mystery Cache","Multi-Cache","Wherigo Cache","Letterbox Hybrid"]){
+  const note={...posted,cache_type:kind};
+  assert.equal(evaluate(note).cache_status,kind==="Mystery Cache"?"Unsolved":"Not found");
+  assert.equal(evaluate({...note,solved_date:"2001-01-02"}).cache_status,"Not found");
+  assert.equal(evaluate({...note,location:"30,40"}).ready_for_search,false);
+  assert.equal(evaluate({...note,final_coordinates:"not a coordinate"}).ready_for_search,false);
+  for(const key of ["final_coordinates","最終座標"]){
+   const data={...note,[key]:"30,40"};
+   const f=evaluate(data);
+   assert.equal(f.cache_status,"Ready");
+   assert.deepEqual(f.map_coordinates,[30,40]);
+   assert.equal(f.has_final_coordinate,true);
+   assert.equal(evaluate({...data,found_date:"2001-01-03"}).cache_status,"Found");
+  }
+ }
+ assert.equal(evaluate({...posted,cache_type:"Traditional Cache"}).cache_status,"Ready");
+ assert.equal(evaluate({...posted,cache_type:"Traditional Cache",location:"30,40"}).cache_status,"Not found");
+ assert.equal(evaluate({cache_type:"Traditional Cache",posted_coordinates:"bad"}).cache_status,"Not found");
+ assert.equal(evaluate({...posted,cache_type:"Traditional Cache",final_coordinates:"bad"}).cache_status,"Not found");
+ assert.equal(evaluate({...posted,cache_type:"EarthCache"}).cache_status,"Not found");
+ assert.equal(evaluate({...posted,cache_type:"Unknown cache type"}).cache_status,"Not found");
+ assert.equal(evaluate({...posted,"最終座標":"30,40"}).cache_status,"Ready");
+});
+test('solved date without final remains in solved table but excluded from both destination maps',()=>{
+ const note={cache_type:"Mystery Cache",posted_coordinates:"10,20",solved_date:"2001-01-02"};
+ const formula=evaluate(note);
+ const matches=v=>v.filters.and.every(expr=>vm.runInNewContext(expr,{formula,note}));
+ for(const [name,expected] of [["Solved / not found",true],["Solved / not found map",false],["Ready to find",false],["Ready to find map",false],["Unsolved mysteries",false]]){
+  assert.equal(matches(base.views.find(v=>v.name===name)),expected,name);
+ }
 });

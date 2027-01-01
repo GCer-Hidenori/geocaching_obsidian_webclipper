@@ -25,9 +25,12 @@
     "coordinate_valid": "(formula.ddm_match || formula.dd_match) && formula.latitude_minutes < 60 && formula.longitude_minutes < 60 && formula.latitude >= -90 && formula.latitude <= 90 && formula.longitude >= -180 && formula.longitude <= 180",
     "map_coordinates": "if(formula.coordinate_valid, [formula.latitude, formula.longitude], null)",
     "coordinate_status": "if(formula.coordinate_valid, formula.coordinate_source, if(formula.coordinate_input, \"Invalid coordinates\", \"Missing coordinates\"))",
-    "cache_status": "if(note.found_date || note[\"発見日\"], \"Found\", if(note.solved_date || note[\"解けた日\"] || (formula.final_text && formula.coordinate_valid), \"Solved\", if(note.cache_type == \"Mystery Cache\", \"Unsolved\", \"Not found\")))",
-    "marker_color": "if(formula.cache_status == \"Found\", \"#16a34a\", if(formula.cache_status == \"Solved\", \"#ea580c\", if(formula.cache_status == \"Unsolved\", \"#2563eb\", \"#64748b\")))",
-    "marker_icon": "if(formula.cache_status == \"Found\", \"check\", if(formula.cache_status == \"Solved\", \"flag\", if(formula.cache_status == \"Unsolved\", \"circle-help\", \"map-pin\")))"
+    "has_final_coordinate": "formula.coordinate_source == \"Final\" && formula.coordinate_valid",
+    "has_solved_date": "if(note.solved_date || note[\"解けた日\"], true, false)",
+    "ready_for_search": "formula.has_final_coordinate || (note.cache_type == \"Traditional Cache\" && formula.coordinate_source == \"Posted\" && formula.coordinate_valid)",
+    "cache_status": "if(note.found_date || note[\"発見日\"], \"Found\", if(formula.ready_for_search, \"Ready\", if(note.cache_type == \"Mystery Cache\" && !formula.has_solved_date, \"Unsolved\", \"Not found\")))",
+    "marker_color": "if(formula.cache_status == \"Found\", \"#16a34a\", if(formula.cache_status == \"Ready\", \"#ea580c\", if(formula.cache_status == \"Unsolved\", \"#2563eb\", \"#64748b\")))",
+    "marker_icon": "if(formula.cache_status == \"Found\", \"check\", if(formula.cache_status == \"Ready\", \"flag\", if(formula.cache_status == \"Unsolved\", \"circle-help\", \"map-pin\")))"
   },
   "properties": {
     "note.gc_code": {
@@ -95,13 +98,33 @@
       "name": "Solved / not found",
       "filters": {
         "and": [
-          "formula.cache_status == \"Solved\""
+          "formula.cache_status != \"Found\" && note.cache_type != \"Traditional Cache\" && (formula.has_solved_date || formula.has_final_coordinate)"
         ]
       },
       "order": [
         "file.name",
+        "formula.cache_status",
         "note.solved_date",
         "note.final_coordinates",
+        "formula.coordinate_status",
+        "formula.map_coordinates"
+      ]
+    },
+    {
+      "type": "table",
+      "name": "Ready to find",
+      "filters": {
+        "and": [
+          "formula.cache_status == \"Ready\""
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.gc_code",
+        "note.cache_type",
+        "formula.cache_status",
+        "note.difficulty",
+        "note.terrain",
         "formula.coordinate_status",
         "formula.map_coordinates"
       ]
@@ -171,7 +194,30 @@
       "filters": {
         "and": [
           "formula.coordinate_valid",
-          "formula.cache_status == \"Solved\""
+          "formula.cache_status != \"Found\" && note.cache_type != \"Traditional Cache\" && (formula.has_solved_date || formula.has_final_coordinate)",
+          "formula.has_final_coordinate"
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.gc_code",
+        "note.cache_type",
+        "formula.cache_status",
+        "formula.coordinate_status",
+        "note.difficulty",
+        "note.terrain"
+      ],
+      "coordinates": "formula.map_coordinates",
+      "markerColor": "formula.marker_color",
+      "markerIcon": "formula.marker_icon"
+    },
+    {
+      "type": "map",
+      "name": "Ready to find map",
+      "filters": {
+        "and": [
+          "formula.coordinate_valid",
+          "formula.cache_status == \"Ready\""
         ]
       },
       "order": [
