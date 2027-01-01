@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "0.1.0",
+  "name": "Geocaching Cache Notes",
+  "behavior": "create",
+  "noteNameFormat": "{% set code = selector:#ctl00_ContentBody_CoordInfoLinkControl1_uxCoordInfoCode|first|trim|upper|replace:\"/[^A-Z0-9]/g\":\"\"|replace:\"/^(.{0,16}).*$/u\":\"$1\" %}{% set title = selector:#ctl00_ContentBody_CacheName|first|replace:\"/[<>:\\\"\\/\\\\\\\\|?*#^\\[\\]\\x00-\\x1F\\x7F]/g\":\"\"|replace:\"/\\s+/g\":\" \"|trim|replace:\"/[ .]+$/\":\"\" %}{% set title = title|replace:\"/^(.{0,220}).*$/su\":\"$1\" %}{% set bytes = title|encode_uri|replace:\"/%[0-9A-Fa-f][0-9A-Fa-f]/g\":\"x\"|length %}{% if bytes > 220 %}{% set title = title|replace:\"/^(.{0,110}).*$/su\":\"$1\" %}{% set bytes = title|encode_uri|replace:\"/%[0-9A-Fa-f][0-9A-Fa-f]/g\":\"x\"|length %}{% endif %}{% if bytes > 220 %}{% set title = title|replace:\"/^(.{0,73}).*$/su\":\"$1\" %}{% set bytes = title|encode_uri|replace:\"/%[0-9A-Fa-f][0-9A-Fa-f]/g\":\"x\"|length %}{% endif %}{% if bytes > 220 %}{% set title = title|replace:\"/^(.{0,55}).*$/su\":\"$1\" %}{% endif %}{% set title = title|replace:\"/[ .]+$/\":\"\"|trim %}{% if title %}{{code ?? \"Geocache\"}}_{{title}}{% else %}{{code ?? \"Geocache\"}}{% endif %}",
+  "path": "Geocaching",
+  "noteContentFormat": "## Cache information\n\n- Location on Geocaching.com: {{selector:#ctl00_ContentBody_Location|trim}}\n\nIf posted coordinates could not be extracted, check the original coordinates on the cache page.\n\n## Cache description\n\n{{selectorHtml:#ctl00_ContentBody_ShortDescription|first|markdown}}\n\n{{selectorHtml:#ctl00_ContentBody_LongDescription|first|markdown}}\n\n## Puzzle-solving notes\n\n## Field notes\n\n## Found log draft\n",
+  "properties": [
+    {
+      "name": "found_date",
+      "value": "",
+      "type": "date"
+    },
+    {
+      "name": "solved_date",
+      "value": "",
+      "type": "date"
+    },
+    {
+      "name": "gc_code",
+      "value": "{{selector:#ctl00_ContentBody_CoordInfoLinkControl1_uxCoordInfoCode|first|trim|upper}}",
+      "type": "text"
+    },
+    {
+      "name": "name",
+      "value": "{{selector:#ctl00_ContentBody_CacheName|first|trim}}",
+      "type": "text"
+    },
+    {
+      "name": "cache_type",
+      "type": "text",
+      "value": "{% set scripts = selector:script|join:\"\\n\" %}{% set type_id = \"\" %}{% if scripts contains \"window.cacheTypeId =\" %}{% set type_id = scripts|split:\"window.cacheTypeId =\"|last|split:\";\"|first|trim %}{% endif %}{% if not type_id %}{% set icon_url = selector:meta[property=\"og:image\"]?content|first|trim %}{% if icon_url contains \"/wpttypes/\" %}{% set type_id = icon_url|split:\"/wpttypes/\"|last|split:\".png\"|first|trim %}{% endif %}{% endif %}{% set types = '{\"2\":\"Traditional Cache\",\"3\":\"Multi-Cache\",\"4\":\"Virtual Cache\",\"5\":\"Letterbox Hybrid\",\"6\":\"Event Cache\",\"8\":\"Mystery Cache\",\"9\":\"Project APE Cache\",\"11\":\"Webcam Cache\",\"12\":\"Locationless Cache\",\"13\":\"Cache In Trash Out Event\",\"137\":\"EarthCache\",\"453\":\"Mega-Event Cache\",\"1304\":\"GPS Adventures Exhibit\",\"1858\":\"Wherigo Cache\",\"3653\":\"Community Celebration Event\",\"3773\":\"Geocaching HQ\",\"3774\":\"Geocaching HQ Celebration\",\"4738\":\"Geocaching HQ Block Party\",\"7005\":\"Giga-Event Cache\"}'|parse_json %}{{types[type_id] ?? \"Unknown cache type\"}}"
+    },
+    {
+      "name": "difficulty",
+      "type": "number",
+      "value": "{% set icon = selector:#ctl00_ContentBody_uxLegendScale img?src|first|trim %}{% set id = icon|replace:\"/^.*\\/images\\/stars\\/stars([1-5](?:_5)?)[.]gif(?:[?].*)?$/\":\"$1\" %}{% set ratings = '{\"1\":\"1\",\"2\":\"2\",\"3\":\"3\",\"4\":\"4\",\"5\":\"5\",\"1_5\":\"1.5\",\"2_5\":\"2.5\",\"3_5\":\"3.5\",\"4_5\":\"4.5\"}'|parse_json %}{% if icon contains \"/images/stars/stars\" %}{{ratings[id] ?? \"\"}}{% endif %}"
+    },
+    {
+      "name": "terrain",
+      "type": "number",
+      "value": "{% set icon = selector:#ctl00_ContentBody_Localize12 img?src|first|trim %}{% set id = icon|replace:\"/^.*\\/images\\/stars\\/stars([1-5](?:_5)?)[.]gif(?:[?].*)?$/\":\"$1\" %}{% set ratings = '{\"1\":\"1\",\"2\":\"2\",\"3\":\"3\",\"4\":\"4\",\"5\":\"5\",\"1_5\":\"1.5\",\"2_5\":\"2.5\",\"3_5\":\"3.5\",\"4_5\":\"4.5\"}'|parse_json %}{% if icon contains \"/images/stars/stars\" %}{{ratings[id] ?? \"\"}}{% endif %}"
+    },
+    {
+      "name": "size",
+      "type": "text",
+      "value": "{% set icon = selector:#ctl00_ContentBody_size img?src|first|trim %}{% set id = icon|replace:\"/^.*\\/images\\/icons\\/container\\/([a-z_]+)[.]gif(?:[?].*)?$/\":\"$1\" %}{% set sizes = '{\"micro\":\"Micro\",\"small\":\"Small\",\"regular\":\"Regular\",\"large\":\"Large\",\"other\":\"Other\",\"not_chosen\":\"Not chosen\",\"notchosen\":\"Not chosen\",\"virtual\":\"Virtual\"}'|parse_json %}{% if icon contains \"/images/icons/container/\" %}{{sizes[id] ?? \"\"}}{% endif %}"
+    },
+    {
+      "name": "owner",
+      "value": "{{selector:#ctl00_ContentBody_mcd1 a|first|trim}}",
+      "type": "text"
+    },
+    {
+      "name": "memo",
+      "value": "",
+      "type": "text"
+    },
+    {
+      "name": "final_coordinates",
+      "value": "",
+      "type": "text"
+    },
+    {
+      "name": "country",
+      "value": "{{selector:#ctl00_ContentBody_Location|first|trim|replace:\"/^(所在地[：:] *|In +)/\":\"\"|trim|split:\",\"|last|trim}}",
+      "type": "text"
+    },
+    {
+      "name": "region",
+      "value": "{{selector:#ctl00_ContentBody_Location|first|trim|replace:\"/^(所在地[：:] *|In +)/\":\"\"|trim|split:\",\"|slice:0,-1|join:\",\"|trim}}",
+      "type": "multitext"
+    },
+    {
+      "name": "url",
+      "value": "{{url}}",
+      "type": "text"
+    },
+    {
+      "name": "posted_coordinates",
+      "value": "{% set scripts = selector:script|join:\"\\n\" %}{% if scripts contains \"window.userDefinedCoords =\" %}{% set data = scripts|split:\"window.userDefinedCoords =\"|last|split:\";\"|first|trim|parse_json %}{% elseif scripts contains \"var userDefinedCoords =\" %}{% set data = scripts|split:\"var userDefinedCoords =\"|last|split:\";\"|first|trim|parse_json %}{% endif %}{% if data.status == \"success\" and data.data.oldLatLngDisplay %}{{data.data.oldLatLngDisplay|replace:\"'\":\"\"|trim}}{% elseif data.status == \"success\" and data.data.isUserDefined == false and selector:#uxLatLon %}{{selector:#uxLatLon|trim}}{% else %}Extraction failed (check posted coordinates){% endif %}",
+      "type": "text"
+    },
+    {
+      "name": "certitude_url",
+      "value": "{{selector:a[href*=\"certitudes.org/certitude\"]?href|first|trim}}",
+      "type": "text"
+    },
+    {
+      "name": "solve_started_date",
+      "value": "",
+      "type": "date"
+    },
+    {
+      "name": "location",
+      "value": "",
+      "type": "text"
+    }
+  ],
+  "triggers": [
+    "/^https:\\/\\/(www\\.)?geocaching\\.com\\/geocache\\/[Gg][Cc][A-Za-z0-9]+(?:[_\\/?#]|$)/",
+    "/^https:\\/\\/(www\\.)?geocaching\\.com\\/seek\\/cache_details\\.aspx(?:[?#]|$)/"
+  ]
+}
