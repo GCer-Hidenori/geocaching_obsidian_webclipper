@@ -1,0 +1,230 @@
+{
+  "filters": {
+    "and": [
+      "file.ext == \"md\"",
+      "note.gc_code"
+    ]
+  },
+  "formulas": {
+    "final_text": "if(note.final_coordinates, list(note.final_coordinates).join(\",\").trim(), if(note[\"最終座標\"], list(note[\"最終座標\"]).join(\",\").trim(), \"\"))",
+    "legacy_text": "if(note.location, list(note.location).join(\",\").trim(), \"\")",
+    "posted_text": "if(note.posted_coordinates, list(note.posted_coordinates).join(\",\").trim(), if(note[\"公開座標\"], list(note[\"公開座標\"]).join(\",\").trim(), \"\"))",
+    "coordinate_source": "if(formula.final_text, \"Final\", if(formula.legacy_text, \"Legacy location\", if(formula.posted_text, \"Posted\", \"Missing\")))",
+    "coordinate_input": "if(formula.final_text, formula.final_text, if(formula.legacy_text, formula.legacy_text, formula.posted_text))",
+    "ddm_normalized": "formula.coordinate_input.replace(/[°º'’′,]/g, \" \").replace(/([NSEWnsew])/g, \" $1 \").trim().replace(/\\s+/g, \" \")",
+    "ddm_match": "/^[NSns] [0-9]{1,2} [0-9]{1,2}(\\.[0-9]+)? [EWew] [0-9]{1,3} [0-9]{1,2}(\\.[0-9]+)?$/.matches(formula.ddm_normalized)",
+    "dd_match": "/^[+-]?[0-9]{1,2}(\\.[0-9]+)?\\s*,\\s*[+-]?[0-9]{1,3}(\\.[0-9]+)?$/.matches(formula.coordinate_input)",
+    "ddm_parts": "if(formula.ddm_match, formula.ddm_normalized, \"N 0 0 E 0 0\").split(\" \")",
+    "dd_parts": "if(formula.dd_match, formula.coordinate_input, \"0,0\").split(\",\")",
+    "latitude_minutes": "number(formula.ddm_parts[2])",
+    "longitude_minutes": "number(formula.ddm_parts[5])",
+    "latitude_ddm": "(number(formula.ddm_parts[1]) + formula.latitude_minutes / 60) * if(formula.ddm_parts[0] == \"S\" || formula.ddm_parts[0] == \"s\", -1, 1)",
+    "longitude_ddm": "(number(formula.ddm_parts[4]) + formula.longitude_minutes / 60) * if(formula.ddm_parts[3] == \"W\" || formula.ddm_parts[3] == \"w\", -1, 1)",
+    "latitude": "if(formula.ddm_match, formula.latitude_ddm, number(formula.dd_parts[0].trim()))",
+    "longitude": "if(formula.ddm_match, formula.longitude_ddm, number(formula.dd_parts[1].trim()))",
+    "coordinate_valid": "(formula.ddm_match || formula.dd_match) && formula.latitude_minutes < 60 && formula.longitude_minutes < 60 && formula.latitude >= -90 && formula.latitude <= 90 && formula.longitude >= -180 && formula.longitude <= 180",
+    "map_coordinates": "if(formula.coordinate_valid, [formula.latitude, formula.longitude], null)",
+    "coordinate_status": "if(formula.coordinate_valid, formula.coordinate_source, if(formula.coordinate_input, \"Invalid coordinates\", \"Missing coordinates\"))",
+    "cache_status": "if(note.found_date || note[\"発見日\"], \"Found\", if(note.solved_date || note[\"解けた日\"] || (formula.final_text && formula.coordinate_valid), \"Solved\", if(note.cache_type == \"Mystery Cache\", \"Unsolved\", \"Not found\")))",
+    "marker_color": "if(formula.cache_status == \"Found\", \"#16a34a\", if(formula.cache_status == \"Solved\", \"#ea580c\", if(formula.cache_status == \"Unsolved\", \"#2563eb\", \"#64748b\")))",
+    "marker_icon": "if(formula.cache_status == \"Found\", \"check\", if(formula.cache_status == \"Solved\", \"flag\", if(formula.cache_status == \"Unsolved\", \"circle-help\", \"map-pin\")))"
+  },
+  "properties": {
+    "note.gc_code": {
+      "displayName": "GC code"
+    },
+    "note.name": {
+      "displayName": "Cache name"
+    },
+    "note.cache_type": {
+      "displayName": "Cache type"
+    },
+    "note.final_coordinates": {
+      "displayName": "Final coordinates"
+    },
+    "note.posted_coordinates": {
+      "displayName": "Posted coordinates"
+    },
+    "formula.cache_status": {
+      "displayName": "Status"
+    },
+    "formula.coordinate_status": {
+      "displayName": "Coordinate source / status"
+    },
+    "formula.map_coordinates": {
+      "displayName": "Map coordinates (calculated)"
+    }
+  },
+  "views": [
+    {
+      "type": "table",
+      "name": "All caches",
+      "order": [
+        "file.name",
+        "note.gc_code",
+        "note.cache_type",
+        "formula.cache_status",
+        "note.difficulty",
+        "note.terrain",
+        "note.size",
+        "note.final_coordinates",
+        "note.posted_coordinates",
+        "formula.coordinate_status",
+        "formula.map_coordinates"
+      ]
+    },
+    {
+      "type": "table",
+      "name": "Unsolved mysteries",
+      "filters": {
+        "and": [
+          "formula.cache_status == \"Unsolved\""
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.difficulty",
+        "note.terrain",
+        "note.solve_started_date",
+        "note.final_coordinates",
+        "formula.coordinate_status"
+      ]
+    },
+    {
+      "type": "table",
+      "name": "Solved / not found",
+      "filters": {
+        "and": [
+          "formula.cache_status == \"Solved\""
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.solved_date",
+        "note.final_coordinates",
+        "formula.coordinate_status",
+        "formula.map_coordinates"
+      ]
+    },
+    {
+      "type": "table",
+      "name": "Found",
+      "filters": {
+        "and": [
+          "formula.cache_status == \"Found\""
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.found_date",
+        "note.cache_type",
+        "note.final_coordinates",
+        "formula.coordinate_status"
+      ]
+    },
+    {
+      "type": "map",
+      "name": "Cache map",
+      "filters": {
+        "and": [
+          "formula.coordinate_valid"
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.gc_code",
+        "note.cache_type",
+        "formula.cache_status",
+        "formula.coordinate_status",
+        "note.difficulty",
+        "note.terrain"
+      ],
+      "coordinates": "formula.map_coordinates",
+      "markerColor": "formula.marker_color",
+      "markerIcon": "formula.marker_icon"
+    },
+    {
+      "type": "map",
+      "name": "Unsolved mysteries map",
+      "filters": {
+        "and": [
+          "formula.coordinate_valid",
+          "formula.cache_status == \"Unsolved\""
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.gc_code",
+        "note.cache_type",
+        "formula.cache_status",
+        "formula.coordinate_status",
+        "note.difficulty",
+        "note.terrain"
+      ],
+      "coordinates": "formula.map_coordinates",
+      "markerColor": "formula.marker_color",
+      "markerIcon": "formula.marker_icon"
+    },
+    {
+      "type": "map",
+      "name": "Solved / not found map",
+      "filters": {
+        "and": [
+          "formula.coordinate_valid",
+          "formula.cache_status == \"Solved\""
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.gc_code",
+        "note.cache_type",
+        "formula.cache_status",
+        "formula.coordinate_status",
+        "note.difficulty",
+        "note.terrain"
+      ],
+      "coordinates": "formula.map_coordinates",
+      "markerColor": "formula.marker_color",
+      "markerIcon": "formula.marker_icon"
+    },
+    {
+      "type": "map",
+      "name": "Found map",
+      "filters": {
+        "and": [
+          "formula.coordinate_valid",
+          "formula.cache_status == \"Found\""
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.gc_code",
+        "note.cache_type",
+        "formula.cache_status",
+        "formula.coordinate_status",
+        "note.difficulty",
+        "note.terrain"
+      ],
+      "coordinates": "formula.map_coordinates",
+      "markerColor": "formula.marker_color",
+      "markerIcon": "formula.marker_icon"
+    },
+    {
+      "type": "table",
+      "name": "Coordinate issues",
+      "filters": {
+        "and": [
+          "!formula.coordinate_valid"
+        ]
+      },
+      "order": [
+        "file.name",
+        "note.gc_code",
+        "formula.coordinate_status",
+        "note.final_coordinates",
+        "note.location",
+        "note.posted_coordinates"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "geocaching-obsidian",
+  "version": "0.5.2",
+  "description": "Geocaching Web Clipper template and Obsidian Bases map",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [],
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "defuddle": "0.19.13",
+    "knap": "0.6.0",
+    "linkedom": "0.18.12"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}
