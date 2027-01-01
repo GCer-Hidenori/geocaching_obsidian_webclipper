@@ -11,7 +11,7 @@
   "devDependencies": {
     "defuddle": "0.19.13",
     "knap": "0.6.0",
-    "linkedom": "0.18.12"
+    "linkedom": "0.18.15"
   },
   "private": true,
   "engines": {
