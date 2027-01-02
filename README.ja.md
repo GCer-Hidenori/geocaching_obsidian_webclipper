@@ -8,7 +8,7 @@ Geocaching.comのキャッシュページを、公式のObsidian Web ClipperでM
 2. [geocaching-clipper.json](geocaching-clipper.json)をダウンロード。
 3. Web Clipperの設定でテンプレートを選び、インポートからJSONを取り込む。Androidでは下記の縦画面・横画面別の手順を参照してください。
 4. 閲覧権限のある個別キャッシュページでWeb Clipperを起動。プレビューを確認して保存。
-5. 既定の保存先は `Geocaching/`、ノート名は `GCコード_キャッシュ名.md`。設定画面で変更可能。
+5. 既定の保存先は `Geocaching/cache/`、ノート名は `GCコード_キャッシュ名.md`。設定画面で変更可能。
 
 ファイル名に使用できない文字は削除し、長すぎるキャッシュ名は短縮します。キャッシュ名の原文は `name` に保存します。
 

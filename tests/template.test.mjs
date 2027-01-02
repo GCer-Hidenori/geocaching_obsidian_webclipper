@@ -31,6 +31,7 @@ async function render(html=source) {
 }
 
 test('one English schema, user-editable fields and URL triggers', () => {
+  assert.equal(template.path,'Geocaching/cache');
   const keys=template.properties.map(p=>p.name);
   assert.equal(keys.length,17); assert.equal(new Set(keys).size,17);
   assert(keys.every(k=>/^[a-z_]+$/.test(k)));

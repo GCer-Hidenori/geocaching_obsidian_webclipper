@@ -8,7 +8,7 @@ A template for saving Geocaching.com cache listings as Markdown notes with the o
 2. Download [geocaching-clipper.json](geocaching-clipper.json).
 3. Open Web Clipper settings, select a template, and choose **Import**. Select the JSON file. On Android, see the detailed portrait and landscape instructions below.
 4. Open an individual cache listing that your account is allowed to view, select the Geocaching Cache Notes template, and review the preview.
-5. Save to your selected vault. The default folder is `Geocaching/`; the note name is `GC code_Cache name.md`. You can configure the folder in the template settings.
+5. Save to your selected vault. The default folder is `Geocaching/cache/`; the note name is `GC code_Cache name.md`. You can configure the folder in the template settings.
 
 Characters that cannot be used in filenames are removed, and long cache names are shortened. The original title is retained in `name`.
 
