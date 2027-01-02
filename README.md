@@ -1,8 +1,6 @@
 # Geocaching Cache Notes for Obsidian
 
-A single English template and optional Bases map for the official [Obsidian Web Clipper](https://obsidian.md/clipper). It creates a Markdown note for an individual cache listing, with structured properties and space for personal puzzle-solving and field notes. No custom Obsidian plugin, Python, AI, or external server is required.
-
-**Preview (v0.6.0).** This unofficial project is a local template for deliberate, user-initiated clipping of a page already open in the browser. It does not include a crawler, backend, or actual cache data. All examples and automated test fixtures are fictional.
+A template for saving Geocaching.com cache listings as Markdown notes with the official [Obsidian Web Clipper](https://obsidian.md/clipper). It also includes an optional table and map for managing caches, solving puzzles, and planning your searches.
 
 ## Installation
 
@@ -12,9 +10,9 @@ A single English template and optional Bases map for the official [Obsidian Web 
 4. Open an individual cache listing that your account is allowed to view, select the Geocaching Cache Notes template, and review the preview.
 5. Save to your selected vault. The default folder is `Geocaching/`; the note name is `GC code_Cache name.md`. You can configure the folder in the template settings.
 
-The filename removes filesystem- and Obsidian-reserved characters, collapses redundant whitespace, and removes trailing periods/spaces. The title is limited to 220 UTF-8 bytes without splitting Unicode code points, and the GC code portion to 16 ASCII characters; the generated filename including `.md` is therefore at most 240 bytes. The original title remains in `name`. If the cleaned title is empty, only the GC code is used. This cap does not guarantee that a long vault directory path, custom filename, or duplicate suffix will fit every filesystem.
+Characters that cannot be used in filenames are removed, and long cache names are shortened. The original title is retained in `name`.
 
-Do not clip the same cache twice without checking for an existing note. The template creates a new note; it does not merge or update existing notes.
+**Clipping the same cache again:** The existing note is not overwritten or updated; a separate note is created. If a note with the same filename already exists in the destination folder, Obsidian saves the new note using a unique filename. The new note does not inherit your personal notes, solve date, or final coordinates from the old note. Both notes have the same GC code and can appear as duplicates in Bases. Search for the GC code before clipping again. To update an existing note, copy the information you need into it manually.
 
 ### Importing the template on Android (Firefox)
 
@@ -41,46 +39,42 @@ On the tested Android device, **Default** was not visible in the left sidebar wh
 
 Deleting a Web Clipper template removes the template configuration, not the previously clipped notes in your vault. After importing, check your preferred vault and destination folder before clipping a cache.
 
-## Properties
+## Frontmatter (properties)
 
-| Key | Source / meaning |
-| --- | --- |
-| found_date | Your find date |
-| solved_date | Date you solved the puzzle |
-| gc_code | Listing code |
-| name | Cache title |
-| cache_type | English cache type (e.g. Mystery Cache, Traditional Cache) |
-| difficulty | Difficulty rating (1–5, numeric) |
-| terrain | Terrain rating (1–5, numeric) |
-| size | English container size |
-| owner | Listing owner |
-| memo | Your short memo |
-| final_coordinates | Actual coordinates, manually confirmed |
-| country | Country as shown by the site |
-| region | Region list, excluding country |
-| url | Listing URL |
-| posted_coordinates | Original listing coordinates, **not** corrected coordinates |
-| certitude_url | Linked Certitude checker, if present |
-| solve_started_date | Date you started solving |
-| location | Optional decimal latitude,longitude for map tools; manually confirmed |
+Web Clipper fills the automatic properties from the cache listing. Manual properties are initially empty; fill them in when needed.
 
-The description is saved in the body as Markdown, not in the properties. The output includes headings for puzzle-solving notes, field notes, and a found-log draft. Image references may point to remote URLs; offline availability depends on your Web Clipper / Obsidian image settings. Complex HTML tables and math may need manual adjustment.
+| Property | Meaning | Input |
+| --- | --- | --- |
+| `found_date` | Find date | **Manual** |
+| `solved_date` | Date you solved the puzzle | **Manual** |
+| `gc_code` | GC code | Automatic |
+| `name` | Cache title | Automatic |
+| `cache_type` | Cache type | Automatic |
+| `difficulty` | Difficulty (D) | Automatic |
+| `terrain` | Terrain (T) | Automatic |
+| `size` | Container size | Automatic |
+| `owner` | Cache owner | Automatic |
+| `memo` | Personal memo | **Manual** |
+| `final_coordinates` | Confirmed final coordinates | **Manual** |
+| `country` | Country | Automatic |
+| `region` | Regions (list) | Automatic |
+| `url` | Cache listing URL | Automatic |
+| `posted_coordinates` | Original posted coordinates (not corrected coordinates) | Automatic |
+| `certitude_url` | Certitude URL (if present) | Automatic |
+| `solve_started_date` | Date you started solving the puzzle | **Manual** |
+| `location` | Decimal coordinates for other map tools (optional; not needed for the included map) | Manual (optional) |
 
-The cache type is mapped from the numeric type ID, with a fallback to the type icon in page metadata. Unrecognized or missing IDs produce `Unknown cache type`. The mapping is cross-checked against [official cache type names](https://www.geocaching.com/about/cache_types.aspx) and the [c:geo numeric identifiers](https://github.com/cgeo/cgeo/blob/master/main/src/main/java/cgeo/geocaching/enumerations/CacheType.java).
+The cache description is saved in the note body, along with space for puzzle-solving notes, field notes, and a found-log draft. Whether images are saved locally depends on your Web Clipper and Obsidian settings. Check complex tables and math after clipping.
 
-Difficulty and terrain use the rating icon paths (including half-star values); size uses the container icon path. This avoids dependence on translated labels. Missing or unrecognized icons produce empty properties. The current selectors were verified against one supplied page; other listing layouts need mobile testing.
-
-The original coordinates are extracted from the page's original-coordinate record when available. In the absence of a verified original, the template displays an extraction failure rather than confusing corrected and posted coordinates. Location parsing currently recognizes English and Japanese prefixes and assumes the country is the last comma-separated component. Other site languages and unusual names are not yet verified. Descriptions and place names are not translated.
-
-## Automatic coordinate conversion and map (v0.6.0)
+## Automatic coordinate conversion and map
 
 1. Enable the core **Bases** plugin in Obsidian 1.10 or later.
 2. Install and enable the official **Maps** community plugin (see [Obsidian Map view](https://obsidian.md/help/bases/views/map)).
 3. Copy [Geocaching.base](Geocaching.base) into your vault, e.g. the `Geocaching/` folder, and open it.
 4. Select **Cache map**. The marker coordinates should already be set to the calculated **Map coordinates** property. If they are not, select it in the view's marker settings.
-5. After solving a cache, enter the usual Geocaching coordinates in the **final_coordinates** text property. Do not manually calculate or edit **location**.
+5. After solving a cache, enter the usual Geocaching coordinates in the **final_coordinates** text property. There is no need to calculate or edit **location** for the included map.
 
-The map chooses the first nonempty value in this order: final_coordinates (or legacy 最終座標), location (legacy decimal coordinates), posted_coordinates (or legacy 公開座標). A malformed chosen value is not silently replaced with a different location: it is excluded from the map and listed in **Coordinate issues**. The source is visible in the coordinate status column. Both standard degrees/decimal minutes (e.g. `N 10° 12.345 E 020° 30.000`) and signed decimal degrees (e.g. `10.20575, 20.5`) are accepted. For DDM, the hemisphere comes first; degree and minute symbols are optional. Latitude and longitude and minutes are range-checked.
+The map chooses the first nonempty value in this order: final_coordinates, location, posted_coordinates. A malformed chosen value is not silently replaced with a different location: it is excluded from the map and listed in **Coordinate issues**. The source is visible in the coordinate status column. Both standard degrees/decimal minutes (e.g. `N 10° 12.345 E 020° 30.000`) and signed decimal degrees (e.g. `10.20575, 20.5`) are accepted. For DDM, the hemisphere comes first; degree and minute symbols are optional. Latitude and longitude and minutes are range-checked.
 
 ### Cache states and planning
 | State | Meaning |
@@ -90,11 +84,11 @@ The map chooses the first nonempty value in this order: final_coordinates (or le
 | Ready | Unfound cache with valid explicit final coordinates, or a Traditional Cache with valid selected posted coordinates |
 | Found | A find date has been entered |
 
-**Ready to find** (table and map) groups confirmed destinations across cache types. Traditional caches can qualify immediately from their published coordinates. For mysteries, multis, and Wherigos, enter the confirmed final in final_coordinates (or legacy 最終座標). A solve date or legacy location alone is not proof of a final destination. A solved mystery without valid final coordinates remains in **Solved / not found** but has state Not found and is excluded from both destination maps. A malformed final is not replaced with posted coordinates. The general Cache map may still show posted or legacy locations; check the coordinate source.
+**Ready to find** (table and map) groups confirmed destinations across cache types. Traditional caches can qualify immediately from their published coordinates. For mysteries, multis, and Wherigos, enter the confirmed final in final_coordinates. A solve date or location alone is not proof of a final destination. A solved mystery without valid final coordinates remains in **Solved / not found** but has state Not found and is excluded from both destination maps. A malformed final is not replaced with posted coordinates. The general Cache map may still show posted coordinates or location; check the coordinate source.
 
-The base has eleven views: All caches, Unsolved mysteries, Solved / not found, Ready to find, Found, Cache map, Unsolved mysteries map, Solved / not found map, Ready to find map, Found map, Coordinate issues. The solved map requires a confirmed final and excludes traditional caches. Found is green, ready orange, unresolved mystery blue, other not-found cache gray. The base includes any Markdown note with a gc_code. Legacy Japanese find and solve dates are recognized, but old notes without cache_type cannot be reliably classified as mysteries. Use final_coordinates to override an outdated location. Status describes the local notes, not current listing availability.
+The base has eleven views: All caches, Unsolved mysteries, Solved / not found, Ready to find, Found, Cache map, Unsolved mysteries map, Solved / not found map, Ready to find map, Found map, Coordinate issues. The solved map requires a confirmed final and excludes traditional caches. Found is green, ready orange, unresolved mystery blue, other not-found cache gray. The base includes any Markdown note with a gc_code. The final_coordinates property takes priority over location. Status describes the local notes, not current listing availability.
 
-Calculated values live only inside Bases; they do not write back to frontmatter. The Web Clipper JSON is unchanged from v0.4.0 and does not need reimporting. The Base uses the documented formula syntax and map options; its formulas have automated adapter tests, but actual Obsidian/Bases/Maps mobile execution still needs a smoke test. The Maps plugin may download external map tiles; review its settings if this matters for privacy.
+Calculated values live only inside Bases; they do not write back to frontmatter. The Base uses the documented formula syntax and map options; its formulas have automated adapter tests, but actual Obsidian/Bases/Maps mobile execution still needs a smoke test. The Maps plugin may download external map tiles; review its settings if this matters for privacy.
 
 Compatibility fix in v0.5.2: coordinate formulas no longer require the `upper()` function, which was unavailable on an actual Android Obsidian installation. Both uppercase and lowercase hemisphere letters remain supported. The fix still needs a mobile retest.
 
@@ -110,10 +104,6 @@ npm test
 The tests use pinned versions of Knap (Web Clipper's template engine), Defuddle (Markdown conversion), and LinkeDOM, with synthetic local HTML. The selector resolver emulates the extension's documented behavior; these are not end-to-end browser tests. Tests do not contact Geocaching.com. Never commit real authenticated HTML, tokens, personal coordinates, or puzzle solutions.
 
 A GitHub Actions workflow tests pushes and pull requests and releases the JSON and Base files only on a version tag after tests pass. The Base tests evaluate the shipped formulas through a limited JavaScript test adapter, not Obsidian itself. Complete mobile smoke testing before pushing release tags. Site changes are not monitored automatically at present. Update selectors from authorized, sanitized examples and extend regressions before release.
-
-### Existing Japanese notes
-
-Migrate property names once if needed; do not mix two property schemas in one vault. See [Japanese README](README.ja.md). The project maintains one template.
 
 ### License
 
