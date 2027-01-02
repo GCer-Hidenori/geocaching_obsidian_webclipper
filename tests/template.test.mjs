@@ -94,13 +94,16 @@ test('unknown, malformed, or corrected without original: visible failure instead
 test('Japanese prefix, country-only and missing location',async()=>{
   const variants=[
     ['所在地：Example Region, Example Country','Example Country','Example Region'],
+    ['所在地: Example Region, Example Country','Example Country','Example Region'],
     ['In Example Country','Example Country',''],
     ['In County, Region, Country','Country','County, Region'],
     ['','','']
   ];
   for(const [location,country,region] of variants){
-    const {fields}=await render(source.replace('In Example Region, Example Country',location));
+    const {fields,content}=await render(source.replace('In Example Region, Example Country',location));
     assert.equal(fields.country,country);assert.equal(fields.region,region);
+    if(country)assert.equal(content.split('\n').find(line=>line.startsWith('- Location on Geocaching.com:')), '- Location on Geocaching.com: '+[region,country].filter(Boolean).join(', '));
+    else assert.match(content,/- Location on Geocaching\.com: *\n/);
   }
 });
 
