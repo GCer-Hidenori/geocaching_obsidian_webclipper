@@ -51,6 +51,8 @@ MapsはBasesに地図表示を追加するObsidian公式のコミュニティプ
 
 Web Clipperの一般設定にある **保管庫（Vaults）** に、手順2で作った保管庫の名前（例：`MyNotes`）を登録します。フォルダのパスではなく、Obsidianに表示される名前を正確に入力します。
 
+保管庫内の保存先フォルダは、次の手順でインポートするテンプレートに `Geocaching/cache` と設定済みのため、ここでは指定する必要はありません。
+
 ### 7. このテンプレートをインポートする
 
 1. [geocaching-clipper.json をダウンロード](https://github.com/GCer-Hidenori/geocaching_obsidian_webclipper/raw/refs/heads/main/geocaching-clipper.json)します。ブラウザにJSONが表示された場合はリンクを長押ししてファイルとして保存するか、[ファイルページ](geocaching-clipper.json)のダウンロードボタンを使います。

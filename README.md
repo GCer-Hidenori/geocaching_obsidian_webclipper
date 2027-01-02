@@ -51,6 +51,8 @@ Maps is an official Obsidian community plugin that adds map views to Bases. It m
 
 In Web Clipper's general settings, add your vault under **Vaults**. Enter the exact vault name (e.g. `MyNotes`), not the folder path.
 
+The next step imports a template with the destination folder `Geocaching/cache` already configured inside your vault. You do not need to specify that folder here.
+
 ### 7. Import this template
 
 1. [Download geocaching-clipper.json](https://github.com/GCer-Hidenori/geocaching_obsidian_webclipper/raw/refs/heads/main/geocaching-clipper.json). If your browser displays JSON as text, long-press the link to save the file, or use the download button on the [file page](geocaching-clipper.json).
