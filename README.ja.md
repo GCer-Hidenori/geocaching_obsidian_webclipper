@@ -1,14 +1,41 @@
 # Geocaching Cache Notes for Obsidian
 
+[English](README.md) | 日本語
+
 Geocaching.comのキャッシュページを、公式のObsidian Web ClipperでMarkdownノートに保存するためのテンプレートです。キャッシュ情報の管理や謎解き、探索計画に利用できる一覧と地図も用意しています。
 
-## 導入
+## はじめて使う方へ
 
-1. Obsidianと公式[Web Clipper](https://obsidian.md/clipper)をインストール（AndroidはFirefox、iOSはSafari）。
-2. [geocaching-clipper.json](geocaching-clipper.json)をダウンロード。
-3. Web Clipperの設定でテンプレートを選び、インポートからJSONを取り込む。Androidでは下記の縦画面・横画面別の手順を参照してください。
-4. 閲覧権限のある個別キャッシュページでWeb Clipperを起動。プレビューを確認して保存。
-5. 既定の保存先は `Geocaching/cache/`、ノート名は `GCコード_キャッシュ名.md`。設定画面で変更可能。
+Obsidianはノートを端末に保存・整理するアプリです。ノートはMarkdown（テキストファイル）として保存されます。Web Clipperはブラウザで開いたページをObsidianに保存する拡張機能です。このテンプレートを使えば、キャッシュ情報をノートに保存し、謎解きや探索の記録を管理できます。
+
+### 1. Obsidianをインストールし、保管庫を作る
+
+1. [Obsidian公式ダウンロードページ](https://obsidian.md/download)から最新版をインストールします（地図を使う場合はObsidian 1.10以降）。
+2. Obsidianを起動して、**保管庫（Vault）を新規作成**します。保管庫とはノートを保存するフォルダです。例として保管庫名を `MyNotes` とします。すでに保管庫がある場合はそのまま利用できます。
+3. Androidではファイル管理アプリからアクセスできる保存先（例：Documents内）を選びます。iOSでは端末内またはiCloud DriveのObsidianフォルダを選びます。後で地図のファイルもそこに置くため、保管庫の保存場所を覚えておきます。
+
+ノートの保存・閲覧にObsidian Syncの契約は不要です。[保管庫の作成方法（公式ヘルプ）](https://obsidian.md/help/vault)
+
+### 2. Web Clipperをインストールし、保存先を設定する
+
+1. [公式Web Clipper](https://obsidian.md/clipper)を、Geocaching.comを閲覧するブラウザにインストールします。Androidは[Firefox版](https://addons.mozilla.org/firefox/addon/web-clipper-obsidian/)、iPhone/iPadはSafari版を使用します。PCではChrome、Firefox、Safari、Edgeなどが利用できます。
+2. ブラウザの拡張機能メニューから **Obsidian Web Clipper** を開き、歯車アイコンで設定画面を開きます。Android版Firefoxではメニュー（︙）→ 拡張機能（Extensions）から起動します。
+3. Web Clipperの一般設定にある **保管庫（Vaults）** に、手順1で作った保管庫の名前（例：`MyNotes`）を登録します。フォルダのパスではなく、Obsidianに表示される名前を正確に入力します。
+
+### 3. このテンプレートをインポートする
+
+1. [geocaching-clipper.json をダウンロード](https://github.com/GCer-Hidenori/geocaching_obsidian_webclipper/raw/refs/heads/main/geocaching-clipper.json)します。ブラウザにJSONが表示された場合はリンクを長押ししてファイルとして保存するか、[ファイルページ](geocaching-clipper.json)のダウンロードボタンを使います。
+2. Web Clipperの設定でテンプレート編集画面を開き、**インポート（Import）** からダウンロードしたJSONファイルを選びます。Androidでは下の縦画面・横画面別手順を参照してください。
+3. テンプレート一覧に **Geocaching Cache Notes** が表示されることを確認します。
+
+### 4. 最初のキャッシュを保存する
+
+1. Web Clipperを入れたブラウザでGeocaching.comにログインし、個別キャッシュページを開きます。
+2. Web Clipperを起動し、**Geocaching Cache Notes** が選択されていることを確認します。違うテンプレートなら切り替えます。
+3. プレビューでGCコード、キャッシュ名、公開座標などを確認します。保存先に手順1の保管庫を選び、**Obsidianに追加（Add to Obsidian）** を押します。端末からObsidianを開く許可を求められた場合は許可します。
+4. Obsidianで左側のファイル一覧を開き、`Geocaching/cache/` に作られたノートを開きます。ノート上部のプロパティ（キャッシュ情報）と本文のキャッシュ説明が表示されれば成功です。
+
+既定の保存先は保管庫内の `Geocaching/cache/`、ノート名は `GCコード_キャッシュ名.md` です。保存先はテンプレート設定で変更できます。
 
 ファイル名に使用できない文字は削除し、長すぎるキャッシュ名は短縮します。キャッシュ名の原文は `name` に保存します。
 
@@ -67,13 +94,30 @@ Web Clipperがキャッシュページから取得する項目と、自分で入
 
 ## 座標の自動変換・地図表示
 
-1. Obsidian 1.10以降でコアプラグイン **Bases** を有効にします。
-2. コミュニティプラグインの公式 **Maps** をインストール・有効化します。
-3. [Geocaching.base](Geocaching.base) をVault内（例：Geocachingフォルダ）に保存し、開きます。
-4. **Cache map** ビューを選択します。マーカー座標は計算済みの **Map coordinates** に設定済みです。表示されない場合はビューのマーカー設定で確認します。
-5. ミステリーを解いたら、final_coordinates にジオキャッシングの座標をそのまま入力します。BasesがMapsで使用する十進度の緯度・経度に自動変換します。`location` プロパティの作成・入力は不要です。
+ノート保存だけでなく、一覧・地図で管理したい場合は以下を設定します。
 
-地図には `final_coordinates` があれば最終座標を、なければ `posted_coordinates` の公開座標を使います。座標の手動変換は不要です。なお、既存ノートに `location` がある場合は、最終座標と公開座標の間の優先順位で引き続き利用できます。優先項目が不正なら別の座標へ勝手に切り替えず、地図から除外して **Coordinate issues** に表示します。度・十進分（N 10° 12.345 E 020° 30.000 など）と符号付き十進度（10.20575, 20.5 など）に対応します。度・十進分の方位は先頭、度記号・分記号は省略可。緯度・経度・分の範囲も検査します。
+1. Obsidianの **設定 → コアプラグイン** を開き、**Bases** を有効にします。Basesはノートの情報を表や地図として一覧表示する機能です。
+2. **設定 → コミュニティプラグイン** を開き、コミュニティプラグインを有効にします。**閲覧（Browse）** で [Maps](https://community.obsidian.md/plugins/maps) を検索し、作者がObsidianのものを **インストール → 有効化** します。「Map View」とは別のプラグインです。
+3. [Geocaching.base をダウンロード](https://github.com/GCer-Hidenori/geocaching_obsidian_webclipper/raw/refs/heads/main/Geocaching.base)します（ダウンロードできない場合は[ファイルページ](Geocaching.base)のダウンロードボタンを使用）。端末のファイル管理アプリでダウンロードしたファイルを、最初に作った保管庫内の `Geocaching/` フォルダへコピーします。拡張子は `.base` のままにします。
+4. Obsidianのファイル一覧で `Geocaching/Geocaching.base` を開きます。**All caches** の一覧に保存したキャッシュが表示されることを確認します。
+5. ビューの切り替えメニューから **Cache map** を選びます。地図上にキャッシュが表示されれば設定完了です。マーカー座標には計算済みの **Map coordinates (calculated)**（ビュー設定のマーカー座標）が設定済みです。
+
+保管庫名がMyNotesの場合のファイル配置：
+
+```text
+MyNotes/                  ← 保管庫
+└── Geocaching/
+    ├── Geocaching.base   ← 一覧・地図
+    └── cache/            ← Web Clipperで保存したノート
+```
+
+[Mapsの公式ヘルプ](https://obsidian.md/help/bases/views/map)
+
+### 謎解き・発見の記録
+
+保存したノートを開き、上部に表示されるプロパティに値を入力します。ミステリーを解いたら `solved_date` に解決日、`final_coordinates` に確定した最終座標をジオキャッシングの形式のまま入力します。発見したら `found_date` に発見日を入力します。一覧と地図にも自動反映されます。 `location` の作成・入力や座標の手動変換は不要です。
+
+地図には `final_coordinates` があれば最終座標を、なければ `posted_coordinates` の公開座標を使います。座標の手動変換は不要です。優先項目が不正なら別の座標へ勝手に切り替えず、地図から除外して **Coordinate issues** に表示します。度・十進分（N 10° 12.345 E 020° 30.000 など）と符号付き十進度（10.20575, 20.5 など）に対応します。度・十進分の方位は先頭、度記号・分記号は省略可。緯度・経度・分の範囲も検査します。
 
 ### キャッシュの状態と探索計画
 | 状態 | 意味 |
@@ -87,12 +131,22 @@ Web Clipperがキャッシュページから取得する項目と、自分で入
 
 全一覧、未解決ミステリー一覧、解決済み・未発見一覧、探索可能一覧、発見済み一覧、全キャッシュ地図、未解決ミステリー地図、解決済み・未発見地図、探索可能地図、発見済み地図、座標エラー一覧の11ビューを用意しました。解決済み地図は確定した最終座標があるもののみを対象とし、トラディショナルを除外します。gc_code のあるMarkdownノートが対象です。発見済み＝緑、探索可能＝橙、未解決ミステリー＝青、その他の未発見＝灰色。状態はローカルのノートから判断するもので、サイト上の公開・休止状況を保証するものではありません。
 
-Formulaはフロントマターへ値を書き戻しません。数式の自動テストは実施済みですが、Obsidianの実機評価は未実施です。Mapsは外部の地図タイルを取得する場合があるため、必要に応じて設定を確認してください。
+Formulaはフロントマターへ値を書き戻しません。数式の自動テストは実施済みですが、最新版のObsidian/Bases/Mapsでの実機確認は今後実施予定です。Mapsは外部の地図タイルを取得する場合があるため、必要に応じて設定を確認してください。
 
-v0.5.2ではAndroid版Obsidianの実機で認識されなかった `upper()` への依存を除去しました。方位の大文字・小文字には引き続き対応します。修正後の実機確認が必要です。
+## 困ったとき
+
+- **Obsidianにノートが保存されない：** Web Clipperの保管庫名とObsidianの保管庫名が一致しているか、保存先フォルダが正しいか確認してください。[公式トラブルシューティング](https://obsidian.md/help/web-clipper/troubleshoot)
+- **キャッシュ情報が表示されない：** 個別キャッシュページを開き、Geocaching Cache Notesが選択されているか確認してください。ファイル名が `CHECK_GC_CODE` で始まる場合はGCコードを確認し、プロパティとファイル名を修正してください。
+- **国・地域の表記がおかしい：** 日本語・英語の所在地表記に対応しています。他の表示言語では地域名に余分な文字が残る場合があります。必要に応じてプロパティを修正してください。
+- **一覧や地図に表示されない：** まずAll cachesを開いて `gc_code` が入っていることを確認します。地図に表示されない場合はCoordinate issuesで座標を確認し、Mapsが有効か確認します。未解決ミステリー地図はミステリーのみが対象です。
+- **ノートの上部にプロパティが表示されない：** Obsidianの設定で文書内のプロパティ表示を有効にしてください。ファイル名を本文のタイトルとして表示したい場合は、外観設定のインラインタイトル表示を有効にします。
 
 ## 開発
 
-Node.js 22以上を使い、`npm ci` → `npm test`。公開用テストには架空のHTMLのみを使い、サイトへアクセスしません。実際のログイン済みHTML・個人情報・秘密の座標はGitに登録しないでください。
+Node.js 22.12以上（CIはNode.js 24）を使い、`npm ci` → `npm test`。公開用テストには架空のHTMLのみを使い、サイトへアクセスしません。間接依存の脆弱性対策として、テスト用htmlparser2を11.0.0に固定しています。LinkeDOMが修正済みバージョンに直接対応した時点で固定を解除します。実際のログイン済みHTML・個人情報・秘密の座標はGitに登録しないでください。
 
-GitHub ActionsでpushとPRをテストし、バージョンタグではテスト成功後にJSONとBaseをリリースします。Baseのテストは配布ファイルの数式をJavaScriptの限定的な互換アダプターで評価するもので、Obsidian本体でのテストではありません。実機検証が済むまではタグをpushしないでください。サイトの自動監視やc:geoからの自動同期は未実装です。
+GitHub ActionsでpushとPRをテストし、バージョンタグではテスト成功後にJSONとBaseをリリースします。Baseのテストは配布ファイルの数式をJavaScriptの限定的な互換アダプターで評価するもので、Obsidian本体でのテストではありません。実機確認後にリリース用タグを登録します。サイトの自動監視やc:geoからの自動同期は未実装です。
+
+## ライセンス
+
+[MIT](LICENSE)

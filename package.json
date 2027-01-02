@@ -1,6 +1,6 @@
 {
   "name": "geocaching-obsidian",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Geocaching Web Clipper template and Obsidian Bases map",
   "scripts": {
     "test": "node --test tests/*.test.mjs"
@@ -11,10 +11,15 @@
   "devDependencies": {
     "defuddle": "0.19.13",
     "knap": "0.6.0",
-    "linkedom": "0.18.12"
+    "linkedom": "0.18.15"
   },
   "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "linkedom": {
+      "htmlparser2": "11.0.0"
+    }
   }
 }

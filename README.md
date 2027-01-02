@@ -1,14 +1,41 @@
 # Geocaching Cache Notes for Obsidian
 
+English | [日本語](README.ja.md)
+
 A template for saving Geocaching.com cache listings as Markdown notes with the official [Obsidian Web Clipper](https://obsidian.md/clipper). It also includes an optional table and map for managing caches, solving puzzles, and planning your searches.
 
-## Installation
+## Getting started
 
-1. Install Obsidian and the official Web Clipper extension. On Android use Firefox; on iOS use Safari. Desktop browsers are also supported by Web Clipper.
-2. Download [geocaching-clipper.json](geocaching-clipper.json).
-3. Open Web Clipper settings, select a template, and choose **Import**. Select the JSON file. On Android, see the detailed portrait and landscape instructions below.
-4. Open an individual cache listing that your account is allowed to view, select the Geocaching Cache Notes template, and review the preview.
-5. Save to your selected vault. The default folder is `Geocaching/cache/`; the note name is `GC code_Cache name.md`. You can configure the folder in the template settings.
+Obsidian is an app for storing and organizing notes on your device. It saves notes as Markdown text files. Web Clipper is a browser extension that saves the page you are viewing to Obsidian. With this template, you can keep cache information, puzzle-solving notes, and search records together.
+
+### 1. Install Obsidian and create a vault
+
+1. Install the latest version from the [official Obsidian download page](https://obsidian.md/download) (Obsidian 1.10 or later for maps).
+2. Open Obsidian and **create a new vault**. A vault is a folder containing your notes. For example, name it `MyNotes`. If you already have a vault, you can use it instead.
+3. On Android, choose a location accessible in your file manager (e.g. inside Documents). On iPhone/iPad, choose local storage or iCloud Drive in Obsidian. Remember the vault's location so you can put the map file there later.
+
+Saving and reading notes does not require an Obsidian Sync subscription. [Official guide to creating a vault](https://obsidian.md/help/vault).
+
+### 2. Install Web Clipper and set the destination
+
+1. Install the [official Web Clipper](https://obsidian.md/clipper) in the browser you use for Geocaching.com. On Android use [Firefox](https://addons.mozilla.org/firefox/addon/web-clipper-obsidian/); on iPhone/iPad use Safari. On desktop, Chrome, Firefox, Safari and Edge are among the supported browsers.
+2. Open **Obsidian Web Clipper** from your browser's extensions menu, then open its settings using the gear icon. In Firefox on Android, open the browser menu (⋮), then Extensions.
+3. In Web Clipper's general settings, add your vault under **Vaults**. Enter the exact vault name (e.g. `MyNotes`), not the folder path.
+
+### 3. Import this template
+
+1. [Download geocaching-clipper.json](https://github.com/GCer-Hidenori/geocaching_obsidian_webclipper/raw/refs/heads/main/geocaching-clipper.json). If your browser displays JSON as text, long-press the link to save the file, or use the download button on the [file page](geocaching-clipper.json).
+2. Open a template editor in Web Clipper settings, select **Import**, and choose the downloaded JSON file. On Android, follow the portrait or landscape instructions below.
+3. Confirm that **Geocaching Cache Notes** appears in the template list.
+
+### 4. Save your first cache
+
+1. Sign in to Geocaching.com in the browser where Web Clipper is installed, then open an individual cache listing.
+2. Open Web Clipper. Make sure **Geocaching Cache Notes** is selected; switch templates if necessary.
+3. Check the GC code, title, and original posted coordinates in the preview. Select the vault from step 1 and click **Add to Obsidian**. Allow your browser to open Obsidian if prompted.
+4. In Obsidian, open the file list in the left sidebar, then open the new note in `Geocaching/cache/`. You should see the cache properties at the top and the description in the note body.
+
+The default destination is `Geocaching/cache/` inside your vault, and the filename is `GC code_Cache name.md`. You can change the destination in the template settings.
 
 Characters that cannot be used in filenames are removed, and long cache names are shortened. The original title is retained in `name`.
 
@@ -67,13 +94,30 @@ The cache description is saved in the note body, along with space for puzzle-sol
 
 ## Automatic coordinate conversion and map
 
-1. Enable the core **Bases** plugin in Obsidian 1.10 or later.
-2. Install and enable the official **Maps** community plugin (see [Obsidian Map view](https://obsidian.md/help/bases/views/map)).
-3. Copy [Geocaching.base](Geocaching.base) into your vault, e.g. the `Geocaching/` folder, and open it.
-4. Select **Cache map**. The marker coordinates should already be set to the calculated **Map coordinates** property. If they are not, select it in the view's marker settings.
-5. After solving a cache, enter the usual Geocaching coordinates in the **final_coordinates** text property. Bases automatically converts the coordinates to the decimal latitude and longitude used by Maps. You do not need to create or enter a `location` property.
+To manage your notes using tables and maps, complete these additional steps.
 
-The map uses `final_coordinates` when available; otherwise it uses `posted_coordinates`. No manual coordinate conversion is needed. If an existing note already has a `location` property, it is still supported as a fallback between these two fields. A malformed chosen value is not silently replaced with a different location: it is excluded from the map and listed in **Coordinate issues**. The source is visible in the coordinate status column. Both standard degrees/decimal minutes (e.g. `N 10° 12.345 E 020° 30.000`) and signed decimal degrees (e.g. `10.20575, 20.5`) are accepted. For DDM, the hemisphere comes first; degree and minute symbols are optional. Latitude and longitude and minutes are range-checked.
+1. In Obsidian, open **Settings → Core plugins** and enable **Bases**, a built-in feature for showing note properties in tables and other views.
+2. Open **Settings → Community plugins** and turn on community plugins. Select **Browse**, search for [Maps](https://community.obsidian.md/plugins/maps) by Obsidian, then select **Install → Enable**. This is not the separate “Map View” plugin.
+3. [Download Geocaching.base](https://github.com/GCer-Hidenori/geocaching_obsidian_webclipper/raw/refs/heads/main/Geocaching.base) (or use the download button on the [file page](Geocaching.base)). In your device's file manager, copy it into the `Geocaching/` folder inside your vault. Keep the `.base` extension.
+4. Open `Geocaching/Geocaching.base` in Obsidian's file list. Verify that your saved cache appears in **All caches**.
+5. Use the view switcher to select **Cache map**. If your cache appears on the map, setup is complete. Marker coordinates are already configured to use the calculated **Map coordinates (calculated)** property.
+
+Example folder layout for the MyNotes vault:
+
+```text
+MyNotes/                  ← vault
+└── Geocaching/
+    ├── Geocaching.base   ← table and map
+    └── cache/            ← notes saved with Web Clipper
+```
+
+[Official Maps help](https://obsidian.md/help/bases/views/map).
+
+### Record a solution or find
+
+Open the saved note and edit the properties at the top. When you solve a mystery, enter the solution date in `solved_date` and the confirmed final coordinates in `final_coordinates` using the usual Geocaching format. After finding the cache, enter the find date in `found_date`. Tables and maps update automatically. You do not need to create or enter a `location` property or convert coordinates manually.
+
+The map uses `final_coordinates` when available; otherwise it uses `posted_coordinates`. No manual coordinate conversion is needed. A malformed chosen value is not silently replaced with a different location: it is excluded from the map and listed in **Coordinate issues**. The source is visible in the coordinate status column. Both standard degrees/decimal minutes (e.g. `N 10° 12.345 E 020° 30.000`) and signed decimal degrees (e.g. `10.20575, 20.5`) are accepted. For DDM, the hemisphere comes first; degree and minute symbols are optional. Latitude and longitude and minutes are range-checked.
 
 ### Cache states and planning
 | State | Meaning |
@@ -89,21 +133,27 @@ The base has eleven views: All caches, Unsolved mysteries, Solved / not found, R
 
 Calculated values live only inside Bases; they do not write back to frontmatter. The Base uses the documented formula syntax and map options; its formulas have automated adapter tests, but actual Obsidian/Bases/Maps mobile execution still needs a smoke test. The Maps plugin may download external map tiles; review its settings if this matters for privacy.
 
-Compatibility fix in v0.5.2: coordinate formulas no longer require the `upper()` function, which was unavailable on an actual Android Obsidian installation. Both uppercase and lowercase hemisphere letters remain supported. The fix still needs a mobile retest.
+## Troubleshooting
+
+- **No note in Obsidian:** Check the exact vault name and destination folder in Web Clipper. [Official troubleshooting guide](https://obsidian.md/help/web-clipper/troubleshoot).
+- **Cache information missing:** Open an individual listing and check that Geocaching Cache Notes is selected. If the filename begins with `CHECK_GC_CODE`, check the GC code and correct the property and filename.
+- **Country/region looks wrong:** Japanese and English location labels are supported. Other page languages may leave extra words in the location fields; correct the properties if needed.
+- **Nothing in a table or map:** Check that the note has a `gc_code` in All caches. If it is absent from the map, check Coordinate issues and make sure Maps is enabled. Unsolved mysteries map lists Mystery Caches only.
+- **Properties are hidden:** Enable properties in the document in Obsidian's settings. Optionally enable the inline title in Appearance settings to display the filename above the note.
 
 ## Development
 
-Requires Node.js 22+ **only for developers**, not for users.
+Requires Node.js 22.12+ (CI uses Node.js 24) **only for developers**, not for users.
 
 ```sh
 npm ci
 npm test
 ```
 
-The tests use pinned versions of Knap (Web Clipper's template engine), Defuddle (Markdown conversion), and LinkeDOM, with synthetic local HTML. The selector resolver emulates the extension's documented behavior; these are not end-to-end browser tests. Tests do not contact Geocaching.com. Never commit real authenticated HTML, tokens, personal coordinates, or puzzle solutions.
+The tests use pinned versions of Knap (Web Clipper's template engine), Defuddle (Markdown conversion), and LinkeDOM, with synthetic local HTML. The selector resolver emulates the extension's documented behavior; these are not end-to-end browser tests. Tests do not contact Geocaching.com. The test-only htmlparser2 override is pinned to 11.0.0 to address a transitive vulnerability; remove it when LinkeDOM supports a patched version directly. Never commit real authenticated HTML, tokens, personal coordinates, or puzzle solutions.
 
 A GitHub Actions workflow tests pushes and pull requests and releases the JSON and Base files only on a version tag after tests pass. The Base tests evaluate the shipped formulas through a limited JavaScript test adapter, not Obsidian itself. Complete mobile smoke testing before pushing release tags. Site changes are not monitored automatically at present. Update selectors from authorized, sanitized examples and extend regressions before release.
 
 ### License
 
-MIT (template, Base, and original test code). This license does not cover third-party cache listings, images, trademarks, or external dependencies. No affiliation with or endorsement by Geocaching HQ or Obsidian is implied.
+[MIT](LICENSE) (template, Base, and original test code). This license does not cover third-party cache listings, images, trademarks, or external dependencies. No affiliation with or endorsement by Geocaching HQ or Obsidian is implied.

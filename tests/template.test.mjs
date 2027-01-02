@@ -19,10 +19,10 @@ function resolver(doc, name) {
   if (!nodes.length) return '';
   return nodes.map(el => m[3] ? (el.getAttribute(m[3]) || '') : m[1]==='selectorHtml' ? el.outerHTML : (el.textContent || '').trim());
 }
-async function render(html=source) {
+async function render(html=source, pageUrl=url) {
   const doc = new DOMParser().parseFromString(html,'text/html');
   const run = async text => {
-    const result=await engine.render(text,{variables:{url},context:{currentUrl:url},resolveVariable:async name=>resolver(doc,name)});
+    const result=await engine.render(text,{variables:{url:pageUrl},context:{currentUrl:pageUrl},resolveVariable:async name=>resolver(doc,name)});
     assert.deepEqual(result.errors,[],JSON.stringify(result.errors));
     return result.output;
   };
@@ -95,6 +95,8 @@ test('Japanese prefix, country-only and missing location',async()=>{
   const variants=[
     ['所在地：Example Region, Example Country','Example Country','Example Region'],
     ['所在地: Example Region, Example Country','Example Country','Example Region'],
+    ['所在地 ： Example Region, Example Country','Example Country','Example Region'],
+    ['所在地　：　Example Region, Example Country','Example Country','Example Region'],
     ['In Example Country','Example Country',''],
     ['In County, Region, Country','Country','County, Region'],
     ['','','']
@@ -160,7 +162,7 @@ test('filename removes OS and Obsidian forbidden characters but preserves origin
 });
 test('long filenames stay within 240 UTF-8 bytes including extension and preserve complete Unicode code points',async()=>{
   for(const title of ['a'.repeat(1000),'日本語'.repeat(200),'😀'.repeat(300),'a😀国'.repeat(200),'é'.repeat(300),'a'.repeat(218)+'...','%'.repeat(500)]){
-    const {name,fields}=await render(withTitle(title,'GC123456789ABCDE'));
+    const {name,fields}=await render(withTitle(title,'GC123456789ABCDE'),'https://www.geocaching.com/geocache/GC123456789ABCDE');
     assert(name.startsWith('GC123456789ABCDE_'));
     assert(Buffer.byteLength(name+'.md','utf8')<=240, name);
     assert(name.length+3<=255);
@@ -193,4 +195,45 @@ test('size: recognized icon identifiers with localized labels; missing and unkno
     assert.equal(fields.size,label);
   }
   assert.equal((await render(source.replace(/<div id="ctl00_ContentBody_size">.*?<\/div>/,''))).fields.size,'');
+});
+
+test('GC code fallback from listing URL and legacy wp query',async()=>{
+  const html=source.replace(/<span id="ctl00_ContentBody_CoordInfoLinkControl1_uxCoordInfoCode">.*?<\/span>/,'');
+  for(const page of [url,'https://geocaching.com/geocache/gczztest','https://www.geocaching.com/seek/cache_details.aspx?wp=GCZZTEST','https://www.geocaching.com/seek/cache_details.aspx?x=1&wp=gczztest&y=2']){
+    const {fields,name,content}=await render(html,page);
+    assert.equal(fields.gc_code,'GCZZTEST',page);
+    assert.equal(name,'GCZZTEST_Example puzzle cache');
+    assert(!content.includes('GC code extraction failed'));
+  }
+  const invalid=await render(source.replace('>GCZZTEST</span>','>not a code</span>'));
+  assert.equal(invalid.fields.gc_code,'GCZZTEST');
+});
+test('missing or conflicting GC code fails visibly, not as a pretend code',async()=>{
+  const html=source.replace('>GCZZTEST</span>','></span>');
+  for(const [input,page] of [[html,'https://www.geocaching.com/seek/cache_details.aspx?guid=example'],[source,'https://www.geocaching.com/geocache/GCZZOTHER'],[html,'https://geocaching.com.example.invalid/geocache/GCZZTEST'],[html,'https://www.geocaching.com/seek/cache_details.aspx?x=1#wp=GCZZTEST']]){
+    const {fields,name,content}=await render(input,page);
+    assert.equal(fields.gc_code,'');
+    assert.equal(name,'CHECK_GC_CODE_Example puzzle cache');
+    assert(content.includes('GC code extraction failed'));
+    assert.equal(fields.certitude_url,'');
+  }
+});
+test('script assignments tolerate spacing, tabs and newlines without changing data',async()=>{
+  for(const ws of ['', ' ', '\t', '\n  ']){
+    const html=source.replace('window.cacheTypeId = ', 'window.cacheTypeId'+ws+'='+ws).replace('window.userDefinedCoords = ','window.userDefinedCoords'+ws+'='+ws);
+    const {fields}=await render(html);
+    assert.equal(fields.cache_type,'Mystery Cache');
+    assert.equal(fields.posted_coordinates,'N 40° 12.345 E 010° 23.456');
+    const legacy=await render(html.replace('window.userDefinedCoords','var\tuserDefinedCoords'));
+    assert.equal(legacy.fields.posted_coordinates,fields.posted_coordinates);
+  }
+});
+test('Certitude links must be HTTPS, exact host/path and matching GC code',async()=>{
+  const original='https://www.certitudes.org/certitude?wp=GCZZTEST';
+  for(const invalid of ['https://example.invalid/?next=certitudes.org/certitude?wp=GCZZTEST','https://www.certitudes.org.example.invalid/certitude?wp=GCZZTEST','http://www.certitudes.org/certitude?wp=GCZZTEST','https://www.certitudes.org/certitude-other?wp=GCZZTEST','https://www.certitudes.org/certitude?wp=GCZZOTHER','https://www.certitudes.org/certitude?x=1#wp=GCZZTEST']){
+    assert.equal((await render(source.replace(original,invalid))).fields.certitude_url,'',invalid);
+  }
+  for(const valid of [original,'https://certitudes.org/certitude?wp=gczztest','https://www.certitudes.org/certitude?x=1&amp;wp=GCZZTEST']){
+    assert.equal((await render(source.replace(original,valid))).fields.certitude_url,valid.replace('&amp;','&'),valid);
+  }
 });
