@@ -8,13 +8,38 @@ A single English template and optional Bases map for the official [Obsidian Web 
 
 1. Install Obsidian and the official Web Clipper extension. On Android use Firefox; on iOS use Safari. Desktop browsers are also supported by Web Clipper.
 2. Download [geocaching-clipper.json](geocaching-clipper.json).
-3. Open Web Clipper settings, select a template, and choose **Import**. Select the JSON file.
+3. Open Web Clipper settings, select a template, and choose **Import**. Select the JSON file. On Android, see the detailed portrait and landscape instructions below.
 4. Open an individual cache listing that your account is allowed to view, select the Geocaching Cache Notes template, and review the preview.
 5. Save to your selected vault. The default folder is `Geocaching/`; the note name is `GC code_Cache name.md`. You can configure the folder in the template settings.
 
 The filename removes filesystem- and Obsidian-reserved characters, collapses redundant whitespace, and removes trailing periods/spaces. The title is limited to 220 UTF-8 bytes without splitting Unicode code points, and the GC code portion to 16 ASCII characters; the generated filename including `.md` is therefore at most 240 bytes. The original title remains in `name`. If the cleaned title is empty, only the GC code is used. This cap does not guarantee that a long vault directory path, custom filename, or duplicate suffix will fit every filesystem.
 
 Do not clip the same cache twice without checking for an existing note. The template creates a new note; it does not merge or update existing notes.
+
+### Importing the template on Android (Firefox)
+
+The following steps were confirmed on Android with Firefox and Web Clipper 1.8.5. The **Import** command is available from a template editor, not from the general settings page. Its location depends on the screen orientation. The iOS interface may differ.
+
+#### Portrait orientation
+
+1. Open Web Clipper settings and tap the hamburger menu (☰) in the upper right.
+2. If you are updating an existing installation, locate **Geocaching Cache Notes** in the template list. Tap its name to reveal the trash icon, then tap that icon to remove the old template. Export it first if you want to keep any custom settings. For a first-time installation, skip this step.
+3. Select **Default**. You are not editing or replacing the default template: selecting it simply opens the template editor, where the import command is available.
+4. In the template editor, tap **More** in the upper right, then **Import**. If the button is partly off-screen, use landscape orientation instead.
+5. In the import dialog, select the downloaded [geocaching-clipper.json](geocaching-clipper.json) using the file area. Alternatively, paste the complete JSON into the text box. Tap **Import** if prompted.
+6. Open the template list again and confirm that **Geocaching Cache Notes** has been added. Leave **Default** unchanged.
+
+#### Landscape orientation
+
+On the tested Android device, **Default** was not visible in the left sidebar when settings were opened in landscape orientation.
+
+1. If updating an existing installation, remove the old **Geocaching Cache Notes** template first (use the portrait instructions above if it is not visible).
+2. Tap **New template** in the left sidebar to open the template editor.
+3. Tap **Import** at the top of the editor, then select the JSON file or paste its contents as in the portrait instructions.
+4. After importing, confirm that **Geocaching Cache Notes** appears in the template list.
+5. The temporary **New template** created in step 2 is no longer needed. Tap its entry in the left sidebar to reveal the trash icon, then delete it. Scroll the sidebar if necessary. Be careful not to delete the imported **Geocaching Cache Notes** or the original **Default** template.
+
+Deleting a Web Clipper template removes the template configuration, not the previously clipped notes in your vault. After importing, check your preferred vault and destination folder before clipping a cache.
 
 ## Properties
 
