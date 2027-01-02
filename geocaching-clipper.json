@@ -90,11 +90,6 @@
       "name": "solve_started_date",
       "value": "",
       "type": "date"
-    },
-    {
-      "name": "location",
-      "value": "",
-      "type": "text"
     }
   ],
   "triggers": [

@@ -62,7 +62,6 @@ Web Clipper fills the automatic properties from the cache listing. Manual proper
 | `posted_coordinates` | Original posted coordinates (not corrected coordinates) | Automatic |
 | `certitude_url` | Certitude URL (if present) | Automatic |
 | `solve_started_date` | Date you started solving the puzzle | **Manual** |
-| `location` | Decimal coordinates for other map tools (optional; not needed for the included map) | Manual (optional) |
 
 The cache description is saved in the note body, along with space for puzzle-solving notes, field notes, and a found-log draft. Whether images are saved locally depends on your Web Clipper and Obsidian settings. Check complex tables and math after clipping.
 
@@ -72,9 +71,9 @@ The cache description is saved in the note body, along with space for puzzle-sol
 2. Install and enable the official **Maps** community plugin (see [Obsidian Map view](https://obsidian.md/help/bases/views/map)).
 3. Copy [Geocaching.base](Geocaching.base) into your vault, e.g. the `Geocaching/` folder, and open it.
 4. Select **Cache map**. The marker coordinates should already be set to the calculated **Map coordinates** property. If they are not, select it in the view's marker settings.
-5. After solving a cache, enter the usual Geocaching coordinates in the **final_coordinates** text property. There is no need to calculate or edit **location** for the included map.
+5. After solving a cache, enter the usual Geocaching coordinates in the **final_coordinates** text property. Bases automatically converts the coordinates to the decimal latitude and longitude used by Maps. You do not need to create or enter a `location` property.
 
-The map chooses the first nonempty value in this order: final_coordinates, location, posted_coordinates. A malformed chosen value is not silently replaced with a different location: it is excluded from the map and listed in **Coordinate issues**. The source is visible in the coordinate status column. Both standard degrees/decimal minutes (e.g. `N 10° 12.345 E 020° 30.000`) and signed decimal degrees (e.g. `10.20575, 20.5`) are accepted. For DDM, the hemisphere comes first; degree and minute symbols are optional. Latitude and longitude and minutes are range-checked.
+The map uses `final_coordinates` when available; otherwise it uses `posted_coordinates`. No manual coordinate conversion is needed. If an existing note already has a `location` property, it is still supported as a fallback between these two fields. A malformed chosen value is not silently replaced with a different location: it is excluded from the map and listed in **Coordinate issues**. The source is visible in the coordinate status column. Both standard degrees/decimal minutes (e.g. `N 10° 12.345 E 020° 30.000`) and signed decimal degrees (e.g. `10.20575, 20.5`) are accepted. For DDM, the hemisphere comes first; degree and minute symbols are optional. Latitude and longitude and minutes are range-checked.
 
 ### Cache states and planning
 | State | Meaning |
@@ -84,9 +83,9 @@ The map chooses the first nonempty value in this order: final_coordinates, locat
 | Ready | Unfound cache with valid explicit final coordinates, or a Traditional Cache with valid selected posted coordinates |
 | Found | A find date has been entered |
 
-**Ready to find** (table and map) groups confirmed destinations across cache types. Traditional caches can qualify immediately from their published coordinates. For mysteries, multis, and Wherigos, enter the confirmed final in final_coordinates. A solve date or location alone is not proof of a final destination. A solved mystery without valid final coordinates remains in **Solved / not found** but has state Not found and is excluded from both destination maps. A malformed final is not replaced with posted coordinates. The general Cache map may still show posted coordinates or location; check the coordinate source.
+**Ready to find** (table and map) groups confirmed destinations across cache types. Traditional caches can qualify immediately from their published coordinates. For mysteries, multis, and Wherigos, enter the confirmed final in final_coordinates. A solve date alone is not proof of a final destination. A solved mystery without valid final coordinates remains in **Solved / not found** but has state Not found and is excluded from both destination maps. A malformed final is not replaced with posted coordinates. The general Cache map may still show posted coordinates; check the coordinate source.
 
-The base has eleven views: All caches, Unsolved mysteries, Solved / not found, Ready to find, Found, Cache map, Unsolved mysteries map, Solved / not found map, Ready to find map, Found map, Coordinate issues. The solved map requires a confirmed final and excludes traditional caches. Found is green, ready orange, unresolved mystery blue, other not-found cache gray. The base includes any Markdown note with a gc_code. The final_coordinates property takes priority over location. Status describes the local notes, not current listing availability.
+The base has eleven views: All caches, Unsolved mysteries, Solved / not found, Ready to find, Found, Cache map, Unsolved mysteries map, Solved / not found map, Ready to find map, Found map, Coordinate issues. The solved map requires a confirmed final and excludes traditional caches. Found is green, ready orange, unresolved mystery blue, other not-found cache gray. The base includes any Markdown note with a gc_code. Status describes the local notes, not current listing availability.
 
 Calculated values live only inside Bases; they do not write back to frontmatter. The Base uses the documented formula syntax and map options; its formulas have automated adapter tests, but actual Obsidian/Bases/Maps mobile execution still needs a smoke test. The Maps plugin may download external map tiles; review its settings if this matters for privacy.
 

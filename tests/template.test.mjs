@@ -32,10 +32,11 @@ async function render(html=source) {
 
 test('one English schema, user-editable fields and URL triggers', () => {
   const keys=template.properties.map(p=>p.name);
-  assert.equal(keys.length,18); assert.equal(new Set(keys).size,18);
+  assert.equal(keys.length,17); assert.equal(new Set(keys).size,17);
   assert(keys.every(k=>/^[a-z_]+$/.test(k)));
   assert(!keys.includes('description'));
-  for(const k of ['found_date','solved_date','solve_started_date','final_coordinates','location','memo']) {
+  assert(!keys.includes('location'));
+  for(const k of ['found_date','solved_date','solve_started_date','final_coordinates','memo']) {
     assert.equal(template.properties.find(p=>p.name===k).value,'');
   }
   const matches=s=>template.triggers.some(t=>new RegExp(t.slice(1,-1)).test(s));
