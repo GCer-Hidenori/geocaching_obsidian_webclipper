@@ -45,7 +45,7 @@ MapsはBasesに地図表示を追加するObsidian公式のコミュニティプ
 ### 5. Web Clipperをインストールする
 
 1. [公式Web Clipper](https://obsidian.md/clipper)を、Geocaching.comを閲覧するブラウザにインストールします。Androidは[Firefox版](https://addons.mozilla.org/firefox/addon/web-clipper-obsidian/)、iPhone/iPadはSafari版を使用します。PCではChrome、Firefox、Safari、Edgeなどが利用できます。
-2. ブラウザの拡張機能メニューから **Obsidian Web Clipper** を開き、歯車アイコンで設定画面を開きます。Android版Firefoxではメニュー（︙）→ 拡張機能（Extensions）から起動します。
+2. ブラウザの拡張機能メニューから **Obsidian Web Clipper** を開き、歯車アイコンで設定画面を開きます。Android版Firefoxではメニュー（︙）→ 拡張機能（Extensions）から起動します。PC版Google Chromeでは、手順7の「PC版Google Chromeでのテンプレートのインポート」に記載した方法でも設定画面を開けます。
 
 ### 6. Web Clipperの保存先を設定する
 
@@ -56,7 +56,7 @@ Web Clipperの一般設定にある **保管庫（Vaults）** に、手順2で�
 ### 7. このテンプレートをインポートする
 
 1. [geocaching-clipper.json をダウンロード](https://github.com/GCer-Hidenori/geocaching_obsidian_webclipper/raw/refs/heads/main/geocaching-clipper.json)します。ブラウザにJSONが表示された場合はリンクを長押ししてファイルとして保存するか、[ファイルページ](geocaching-clipper.json)のダウンロードボタンを使います。
-2. Web Clipperの設定でテンプレート編集画面を開き、**インポート（Import）** からダウンロードしたJSONファイルを選びます。Androidでは直後の縦画面・横画面別手順を参照してください。
+2. Web Clipperの設定でテンプレート編集画面を開き、**インポート（Import）** からダウンロードしたJSONファイルを選びます。Android・PC版Google Chromeでは、下記のブラウザ別手順を参照してください。
 3. テンプレート一覧に **Geocaching Cache Notes** が表示されることを確認します。
 
 #### Android版Firefoxでのテンプレートのインポート
@@ -83,6 +83,12 @@ Android版Firefox、Web Clipper 1.8.5で確認した手順です。一般設定�
 5. 手順2で作成された余分な **新規テンプレート** を選び、表示されたゴミ箱アイコンを押して削除します。必要に応じて左側の一覧をスクロールしてください。インポートした **Geocaching Cache Notes** や元の **デフォルト** を削除しないよう注意します。
 
 テンプレートの削除はWeb Clipper内の設定を削除する操作であり、Vault内に保存済みのノートを削除するものではありません。インポート後はクリップする前に保存先Vaultとフォルダの設定を確認してください。
+
+#### PC版Google Chromeでのテンプレートのインポート
+
+1. Chrome右上の「⋮」→「拡張機能とスキル」→「拡張機能を管理」を選び、**Obsidian Web Clipper** の「詳細」を押します。
+2. 「拡張機能のオプション」を押してWeb Clipperの設定画面を開きます。
+3. 以降は上記のAndroid版Firefoxの「横画面の場合」の手順1から進めてください。
 
 ### 8. 一覧・地図のファイルを保管庫に配置する
 
@@ -170,16 +176,11 @@ Formulaはフロントマターへ値を書き戻しません。数式の自動�
 ## 困ったとき
 
 - **Obsidianにノートが保存されない：** Web Clipperの保管庫名とObsidianの保管庫名が一致しているか、保存先フォルダが正しいか確認してください。[公式トラブルシューティング](https://obsidian.md/help/web-clipper/troubleshoot)
-- **キャッシュ情報が表示されない：** 個別キャッシュページを開き、Geocaching Cache Notesが選択されているか確認してください。ファイル名が `CHECK_GC_CODE` で始まる場合はGCコードを確認し、プロパティとファイル名を修正してください。
+- **キャッシュ情報が表示されない：** 個別キャッシュページを開き、Geocaching Cache Notesが選択されているか確認してください。
+- **ファイル名が `CHECK_GC_CODE` で始まる：** GCコードを取得できなかったか、ページとURLのGCコードが一致しなかったことを示します。キャッシュページで正しいGCコードを確認し、ノート上部の `gc_code` プロパティとファイル名を修正してください。`gc_code` が空欄のままではBasesに表示されません。
 - **国・地域の表記がおかしい：** 日本語・英語の所在地表記に対応しています。他の表示言語では地域名に余分な文字が残る場合があります。必要に応じてプロパティを修正してください。
 - **一覧や地図に表示されない：** Basesが有効になっているか確認し、All cachesを開いて `gc_code` が入っていることを確認します。地図に表示されない場合はCoordinate issuesで座標を確認し、Mapsが有効か確認します。未解決ミステリー地図はミステリーのみが対象です。
 - **ノートの上部にプロパティが表示されない：** Obsidianの設定で文書内のプロパティ表示を有効にしてください。ファイル名を本文のタイトルとして表示したい場合は、外観設定のインラインタイトル表示を有効にします。
-
-## 開発
-
-Node.js 22.12以上（CIはNode.js 24）を使い、`npm ci` → `npm test`。公開用テストには架空のHTMLのみを使い、サイトへアクセスしません。間接依存の脆弱性対策として、テスト用htmlparser2を11.0.0に固定しています。LinkeDOMが修正済みバージョンに直接対応した時点で固定を解除します。実際のログイン済みHTML・個人情報・秘密の座標はGitに登録しないでください。
-
-GitHub ActionsでpushとPRをテストし、バージョンタグではテスト成功後にJSONとBaseをリリースします。Baseのテストは配布ファイルの数式をJavaScriptの限定的な互換アダプターで評価するもので、Obsidian本体でのテストではありません。実機確認後にリリース用タグを登録します。サイトの自動監視やc:geoからの自動同期は未実装です。
 
 ## ライセンス
 

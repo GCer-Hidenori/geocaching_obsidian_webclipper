@@ -45,7 +45,7 @@ Maps is an official Obsidian community plugin that adds map views to Bases. It m
 ### 5. Install Web Clipper
 
 1. Install the [official Web Clipper](https://obsidian.md/clipper) in the browser you use for Geocaching.com. On Android use [Firefox](https://addons.mozilla.org/firefox/addon/web-clipper-obsidian/); on iPhone/iPad use Safari. On desktop, Chrome, Firefox, Safari and Edge are among the supported browsers.
-2. Open **Obsidian Web Clipper** from your browser's extensions menu, then open its settings using the gear icon. In Firefox on Android, open the browser menu (⋮), then Extensions.
+2. Open **Obsidian Web Clipper** from your browser's extensions menu, then open its settings using the gear icon. In Firefox on Android, open the browser menu (⋮), then Extensions. On desktop Google Chrome, you can also open the settings as described under “Importing the template on desktop Google Chrome” in step 7.
 
 ### 6. Set the Web Clipper destination
 
@@ -56,7 +56,7 @@ The next step imports a template with the destination folder `Geocaching/cache` 
 ### 7. Import this template
 
 1. [Download geocaching-clipper.json](https://github.com/GCer-Hidenori/geocaching_obsidian_webclipper/raw/refs/heads/main/geocaching-clipper.json). If your browser displays JSON as text, long-press the link to save the file, or use the download button on the [file page](geocaching-clipper.json).
-2. Open a template editor in Web Clipper settings, select **Import**, and choose the downloaded JSON file. On Android, follow the portrait or landscape instructions immediately below.
+2. Open a template editor in Web Clipper settings, select **Import**, and choose the downloaded JSON file. For Android or desktop Google Chrome, follow the instructions for your browser below.
 3. Confirm that **Geocaching Cache Notes** appears in the template list.
 
 #### Importing the template on Android (Firefox)
@@ -83,6 +83,12 @@ On the tested Android device, **Default** was not visible in the left sidebar wh
 5. The temporary **New template** created in step 2 is no longer needed. Tap its entry in the left sidebar to reveal the trash icon, then delete it. Scroll the sidebar if necessary. Be careful not to delete the imported **Geocaching Cache Notes** or the original **Default** template.
 
 Deleting a Web Clipper template removes the template configuration, not the previously clipped notes in your vault. After importing, check your preferred vault and destination folder before clipping a cache.
+
+#### Importing the template on desktop Google Chrome
+
+1. Open Chrome's menu (⋮) in the upper right, choose **Extensions and skills** (or **Extensions**, depending on your Chrome version) → **Manage extensions**, then click **Details** for **Obsidian Web Clipper**.
+2. Select **Extension options** to open Web Clipper settings.
+3. Continue with step 1 of the Android Firefox landscape instructions above.
 
 ### 8. Put the table and map file in your vault
 
@@ -170,24 +176,12 @@ Calculated values live only inside Bases; they do not write back to frontmatter.
 ## Troubleshooting
 
 - **No note in Obsidian:** Check the exact vault name and destination folder in Web Clipper. [Official troubleshooting guide](https://obsidian.md/help/web-clipper/troubleshoot).
-- **Cache information missing:** Open an individual listing and check that Geocaching Cache Notes is selected. If the filename begins with `CHECK_GC_CODE`, check the GC code and correct the property and filename.
+- **Cache information missing:** Open an individual listing and check that Geocaching Cache Notes is selected. 
+- **Filename starts with `CHECK_GC_CODE`:** The GC code could not be extracted, or the codes in the page and URL did not match. Check the correct GC code on the listing and update the `gc_code` property at the top of the note and the filename. Notes with an empty `gc_code` do not appear in Bases.
 - **Country/region looks wrong:** Japanese and English location labels are supported. Other page languages may leave extra words in the location fields; correct the properties if needed.
 - **Nothing in a table or map:** Make sure Bases is enabled, then check that the note has a `gc_code` in All caches. If it is absent from the map, check Coordinate issues and make sure Maps is enabled. Unsolved mysteries map lists Mystery Caches only.
 - **Properties are hidden:** Enable properties in the document in Obsidian's settings. Optionally enable the inline title in Appearance settings to display the filename above the note.
 
-## Development
-
-Requires Node.js 22.12+ (CI uses Node.js 24) **only for developers**, not for users.
-
-```sh
-npm ci
-npm test
-```
-
-The tests use pinned versions of Knap (Web Clipper's template engine), Defuddle (Markdown conversion), and LinkeDOM, with synthetic local HTML. The selector resolver emulates the extension's documented behavior; these are not end-to-end browser tests. Tests do not contact Geocaching.com. The test-only htmlparser2 override is pinned to 11.0.0 to address a transitive vulnerability; remove it when LinkeDOM supports a patched version directly. Never commit real authenticated HTML, tokens, personal coordinates, or puzzle solutions.
-
-A GitHub Actions workflow tests pushes and pull requests and releases the JSON and Base files only on a version tag after tests pass. The Base tests evaluate the shipped formulas through a limited JavaScript test adapter, not Obsidian itself. Complete mobile smoke testing before pushing release tags. Site changes are not monitored automatically at present. Update selectors from authorized, sanitized examples and extend regressions before release.
-
-### License
+## License
 
 [MIT](LICENSE) (template, Base, and original test code). This license does not cover third-party cache listings, images, trademarks, or external dependencies. No affiliation with or endorsement by Geocaching HQ or Obsidian is implied.
